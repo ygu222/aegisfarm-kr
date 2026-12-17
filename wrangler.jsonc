@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "livestock-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "86d7a133-e7b1-4808-b187-956cf8d627fd"
     }
   ]
 }
