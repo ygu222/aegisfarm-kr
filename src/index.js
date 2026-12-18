@@ -1,3 +1,5 @@
+import DISINFECTION_ITEMS from "./disinfection.json";
+
 const SIGUN_COORDS = {
   "경기도|안성시": [37.0080, 127.2797],
   "경기도|이천시": [37.2720, 127.4350],
@@ -759,6 +761,87 @@ async function handleAdminCollectWeather(request, env) {
   return jsonResponse({ ok: true, collected: hubs.length });
 }
 
+async function handleFieldRoute(request) {
+  const body = await request.json();
+  const points = Array.isArray(body.points) ? body.points : [];
+  if (points.length < 2) {
+    return jsonResponse({ error: "경유지가 2개 이상 필요합니다." }, 400);
+  }
+
+  const legs = await Promise.all(
+    points.slice(0, -1).map(async (from, i) => {
+      const to = points[i + 1];
+      const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("OSRM error");
+        const data = await res.json();
+        const route = data.routes?.[0];
+        if (!route) throw new Error("No route");
+        return {
+          distanceM: Math.round(route.distance),
+          durationS: Math.round(route.duration),
+          coords: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+        };
+      } catch {
+        const km = haversineKm(from.lat, from.lng, to.lat, to.lng);
+        return {
+          distanceM: Math.round(km * 1000),
+          durationS: Math.round((km / 40) * 3600),
+          coords: [
+            [from.lat, from.lng],
+            [to.lat, to.lng],
+          ],
+        };
+      }
+    })
+  );
+
+  const distanceM = legs.reduce((s, l) => s + l.distanceM, 0);
+  const durationS = legs.reduce((s, l) => s + l.durationS, 0);
+  return jsonResponse({ provider: "osrm", distanceM, durationS, segments: legs });
+}
+
+async function handleFieldGeocode(url) {
+  const q = (url.searchParams.get("q") || "").trim();
+  if (!q) return jsonResponse({ found: false });
+
+  try {
+    const nomUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=kr&format=json&limit=1&accept-language=ko`;
+    const res = await fetch(nomUrl, { headers: { "User-Agent": "AegisFarmKR/1.0" } });
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr) && arr.length > 0) {
+        return jsonResponse({
+          found: true,
+          lat: Number(arr[0].lat),
+          lng: Number(arr[0].lon),
+          name: arr[0].display_name,
+        });
+      }
+    }
+  } catch {}
+
+  try {
+    const phUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`;
+    const res = await fetch(phUrl);
+    if (res.ok) {
+      const data = await res.json();
+      const feat = data.features?.[0];
+      if (feat?.geometry?.coordinates) {
+        return jsonResponse({
+          found: true,
+          lat: feat.geometry.coordinates[1],
+          lng: feat.geometry.coordinates[0],
+          name: feat.properties?.name || q,
+        });
+      }
+    }
+  } catch {}
+
+  return jsonResponse({ found: false });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -802,11 +885,24 @@ export default {
       if (pathname === "/api/admin/collect-weather" && request.method === "POST") {
         return await handleAdminCollectWeather(request, env);
       }
+      if (pathname === "/api/disinfection" && request.method === "GET") {
+        return jsonResponse({ items: DISINFECTION_ITEMS });
+      }
+      if (pathname === "/api/route" && request.method === "POST") {
+        return await handleFieldRoute(request);
+      }
+      if (pathname === "/api/geocode" && request.method === "GET") {
+        return await handleFieldGeocode(url);
+      }
 
-      // Admin route shorthand (/admin -> /admin.html)
+      // Route shorthands (/admin -> /admin.html, /field -> /field.html)
       if (pathname === "/admin") {
         const adminUrl = new URL("/admin.html", url.origin);
         return env.ASSETS.fetch(new Request(adminUrl.toString(), request));
+      }
+      if (pathname === "/field") {
+        const fieldUrl = new URL("/field.html", url.origin);
+        return env.ASSETS.fetch(new Request(fieldUrl.toString(), request));
       }
 
       return env.ASSETS.fetch(request);

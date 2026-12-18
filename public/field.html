@@ -1,0 +1,3821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>팜스플러스 — 가축위생방역지원본부</title>
+  <link rel="icon" type="image/png" href="/lhca-official-logo.png" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+  <!-- Kakao Maps JS SDK & Kakao JS SDK -->
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f00ec30212fc66630bd5122976a9ce4c&autoload=false"></script>
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
+  <style>
+    /* Tokens from oh-my-design/design-md/toss/DESIGN.md (TDS) */
+    :root {
+      --primary: #3182f6;
+      --primary-hover: #2272eb;
+      --weak-bg: #e8f3ff;
+      --weak-fg: #1b64da;
+      --canvas: #ffffff;
+      --g50: #f9fafb;
+      --g100: #f2f4f6;
+      --g200: #e5e8eb;
+      --g300: #d1d6db;
+      --g400: #b0b8c1;
+      --g500: #8b95a1;
+      --g600: #6b7684;
+      --g700: #4e5968;
+      --g800: #333d4b;
+      --g900: #191f28;
+      --green50: #f0faf6;
+      --green500: #03b26c;
+      --red50: #ffeeee;
+      --red500: #f04452;
+      --red600: #e42939;
+      --bg-stage: #e5e8eb;
+      --shadow-rail: 0 18px 48px rgba(0, 12, 30, 0.14), 0 2px 8px rgba(0, 12, 30, 0.05);
+      --shadow-chip: 0 6px 20px rgba(0, 12, 30, 0.10), 0 1px 3px rgba(0, 12, 30, 0.04);
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --r-xl: 16px;
+      --r-panel: 24px;
+      /* Semantic aliases mapped to TDS */
+      --ink: var(--g900);
+      --ink-2: var(--g700);
+      --ink-3: var(--g500);
+      --line: var(--g200);
+      --line-strong: var(--g300);
+      --surface: var(--canvas);
+      --surface-subtle: var(--g100);
+      --lhca-green: var(--green500);
+      --lhca-red: var(--red500);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg-stage);
+      color: var(--g900);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      font-feature-settings: "tnum" on, "lnum" on;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button { transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease; }
+    button:active { transform: scale(0.96); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 1px #8ac0ff, 0 0 0 3px #b8d9ff;
+    }
+
+    /* Device Frame (for 11" Galaxy Tab 16:10 preview on desktop) */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: padding 0.3s ease;
+    }
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Galaxy Tab 11" (16:10 ratio, e.g. 2560x1600 -> 1280x800 CSS) preview */
+    body.preview-tab11 .stage {
+      padding: 24px;
+      background: #E4E3DD;
+    }
+    body.preview-tab11 .app-shell {
+      width: min(1280px, calc(100vw - 48px), calc((100dvh - 48px) * 1.6));
+      max-height: min(800px, calc(100dvh - 48px));
+      height: auto;
+      aspect-ratio: 16 / 10;
+      border-radius: 26px;
+      border: 10px solid #1C1C1E;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+    }
+    .tab-badge {
+      display: none;
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+      z-index: 4000;
+    }
+    body.preview-tab11 .tab-badge { display: block; }
+
+    /* Full-bleed Kakao Map */
+    #field-map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #F3F3F1;
+    }
+
+    /* TDS Floating Zoom Controls (bottom-left) */
+    .zoom-float {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-chip);
+      overflow: hidden;
+    }
+    .zoom-float button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--canvas);
+      color: var(--g800);
+      font-size: 19px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-float button:first-child { border-bottom: 1px solid var(--g100); }
+    .zoom-float button:hover { background: var(--g50); color: var(--g900); }
+
+    /* Kakao CustomOverlay Tooltip & Popup */
+    .k-tip {
+      background: rgba(25, 31, 40, 0.94);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 12, 30, 0.22);
+      pointer-events: none;
+    }
+    .k-popup {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 16px;
+      min-width: 248px;
+      max-width: 280px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.05);
+      font-family: inherit;
+      white-space: normal;
+      cursor: default;
+      animation: kPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes kPopIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .k-popup::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: var(--canvas);
+      box-shadow: 3px 3px 6px rgba(0, 12, 30, 0.06);
+    }
+    .k-popup-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--g400);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .k-popup-close:hover { background: var(--g100); color: var(--g800); }
+    .pin-start {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--g900);
+      color: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 12, 30, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .pin-start:hover { transform: scale(1.1); }
+    .pin-start svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-kakao {
+      background: #FEE500;
+      color: #191919;
+    }
+    .btn-kakao:hover { background: #F5DC00; color: #000; }
+    .farm-photo {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 12px;
+      background: var(--g200);
+      cursor: pointer;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--g100);
+      font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span { color: var(--g500); font-size: 12px; flex-shrink: 0; }
+    .info-row strong { color: var(--g900); font-weight: 600; text-align: right; }
+
+    /* Top-Left Floating Official Logo Only (Transparent over map) */
+    .logo-float {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      z-index: 600;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 2px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      text-decoration: none;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .logo-float:hover {
+      transform: translateY(-1px);
+      opacity: 0.88;
+    }
+    .logo-float img {
+      height: 30px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 2px 6px rgba(0, 12, 30, 0.14));
+    }
+
+    /* Floating Top-Right ETA Card (on map, left of rail) */
+    .eta-float {
+      position: absolute;
+      top: 20px;
+      right: 396px;
+      z-index: 600;
+      padding: 10px 16px;
+      border-radius: var(--r-xl);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-chip);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .eta-float.hidden { display: none; }
+    .eta-time { font-size: 16px; font-weight: 800; color: var(--g900); letter-spacing: -0.02em; }
+    .eta-sub { font-size: 12px; font-weight: 600; color: var(--g500); }
+    .eta-src {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--weak-bg);
+      color: var(--weak-fg);
+    }
+    .eta-src.kakao { background: #FEE500; color: #191919; }
+    .eta-float { pointer-events: auto; }
+    .btn-navi-start {
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-navi-start:hover { background: var(--primary-hover); }
+
+    /* Navigation Mode HUD (top-left/center of map) */
+    .navi-hud {
+      position: absolute;
+      top: 70px;
+      left: 20px;
+      z-index: 650;
+      width: 316px;
+      max-width: calc(100vw - 40px);
+      background: #191f28;
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 48px rgba(0, 12, 30, 0.34);
+      display: none;
+    }
+    .navi-hud.open { display: block; }
+    .navi-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #90c2ff;
+      margin-bottom: 6px;
+    }
+    .navi-hud-dest {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .navi-hud-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 8px 0 14px;
+    }
+    .navi-hud-dur { font-size: 24px; font-weight: 800; color: #3fd599; letter-spacing: -0.02em; }
+    .navi-hud-dist { font-size: 13px; font-weight: 600; color: #d1d6db; }
+    .navi-hud-actions { display: flex; gap: 6px; }
+    .navi-hud-btn {
+      flex: 1;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .navi-hud-btn.next { background: #03b26c; color: #fff; }
+    .navi-hud-btn.app { background: #FEE500; color: #191919; }
+    .navi-hud-btn.stop { background: rgba(255,255,255,0.14); color: #fff; flex: 0.7; }
+    .pin-gps-live {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3182f6;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(49, 130, 246, 0.28), 0 3px 10px rgba(0,0,0,0.3);
+    }
+    .leg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--g900);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 12, 30, 0.16);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .leg-pill i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .leg-inline { display: none; }
+    .next-leg-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--weak-bg);
+      color: var(--weak-fg);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Floating Bottom-Right Buttons (next to rail) */
+    .map-fab-group {
+      position: absolute;
+      bottom: 20px;
+      right: 396px;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .recalc-float {
+      height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: var(--r-lg);
+      background: var(--canvas);
+      color: var(--g800);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-chip);
+      cursor: pointer;
+    }
+    .recalc-float:hover { background: var(--g50); color: var(--g900); box-shadow: var(--shadow-rail); }
+    .recalc-float.on { background: #03b26c; color: #fff; }
+    .recalc-float.on svg { color: #fff; }
+    .recalc-float svg { width: 16px; height: 16px; stroke-width: 2; color: var(--primary); }
+    .pin-dsnf {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #03b26c;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 12, 30, 0.28);
+    }
+
+    /* Right Floating Route Rail (TDS) */
+    .rail {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      bottom: 20px;
+      width: 360px;
+      z-index: 600;
+      background: var(--canvas);
+      border-radius: var(--r-panel);
+      box-shadow: var(--shadow-rail);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rail-head {
+      padding: 20px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rail-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .rail-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 28px;
+      letter-spacing: -0.025em;
+      color: var(--g900);
+    }
+    .rail-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--weak-fg);
+      background: var(--weak-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .rail-sub:empty { display: none; }
+
+    .rail-tools {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .rail:hover .rail-tools,
+    .rail-tools.pinned { opacity: 1; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--g600);
+      border-radius: var(--r-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--g100); color: var(--g900); }
+    .icon-btn.active { background: var(--weak-bg); color: var(--primary); }
+    .icon-btn svg { width: 17px; height: 17px; stroke-width: 1.9; }
+
+    /* Hover-reveal meta bar */
+    .rail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: all 0.22s ease;
+      flex-shrink: 0;
+    }
+    .rail:hover .rail-meta,
+    .rail-meta.pinned {
+      max-height: 46px;
+      opacity: 1;
+      padding: 0 20px 12px;
+    }
+    .rail-meta.hidden { display: none !important; }
+    .meta-text { font-size: 13px; color: var(--g600); font-weight: 500; }
+    .seg {
+      display: inline-flex;
+      background: var(--g100);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--g600);
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--canvas);
+      color: var(--g900);
+      box-shadow: 0 1px 3px rgba(0, 12, 30, 0.08);
+    }
+
+    .sp-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--weak-bg);
+      color: var(--weak-fg);
+      flex-shrink: 0;
+    }
+    .sp-tag.pig {
+      background: var(--red50);
+      color: var(--red600);
+    }
+    .sp-tag.chicken {
+      background: var(--green50);
+      color: var(--green500);
+    }
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--g100);
+      font-size: 14px;
+    }
+    .counter-row:last-child { border-bottom: none; }
+    .counter-ctrl { display: inline-flex; align-items: center; gap: 8px; }
+    .cnt-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--g100);
+      color: var(--g900);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .cnt-btn:hover { background: var(--g200); }
+
+    .rail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 12px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--g200) transparent;
+    }
+
+    /* TDS Airy Route List */
+    .stop-row {
+      padding: 12px;
+      border-radius: var(--r-xl);
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+      margin-bottom: 2px;
+    }
+    .stop-row:hover,
+    .stop-row.expanded {
+      background: var(--g50);
+    }
+    .stop-row[data-id] {
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .stop-row[data-id]:active { cursor: grabbing; }
+    .sortable-ghost {
+      opacity: 0.38;
+      background: var(--weak-bg) !important;
+      border-radius: var(--r-xl);
+    }
+    .sortable-chosen {
+      background: var(--canvas) !important;
+      box-shadow: 0 10px 28px rgba(0, 12, 30, 0.14);
+      z-index: 10;
+    }
+    .drag-grip {
+      color: var(--g300);
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin-right: -4px;
+    }
+    .stop-row:hover .drag-grip { color: var(--g500); }
+
+    .stop-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stop-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .stop-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--weak-bg);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .stop-row:hover .stop-num,
+    .stop-row.expanded .stop-num {
+      background: var(--primary);
+      color: #fff;
+    }
+    .stop-num.high { background: var(--red50); color: var(--red500); }
+    .stop-row:hover .stop-num.high,
+    .stop-row.expanded .stop-num.high { background: var(--red500); color: #fff; }
+    .stop-num.done { background: var(--green500); color: #fff; }
+
+    .stop-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--g900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stop-row.done {
+      background: var(--g100);
+      opacity: 0.72;
+    }
+    .stop-row.done:hover {
+      background: var(--g200);
+      opacity: 0.85;
+    }
+    .stop-row.done .stop-name { color: var(--g400); text-decoration: line-through; }
+    .visited-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--green50);
+      color: var(--green500);
+      flex-shrink: 0;
+    }
+    .stop-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .farm-done-hit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin: -10px -8px -10px -4px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.14s ease, transform 0.12s ease;
+    }
+    .farm-done-hit:hover { background: rgba(0, 12, 30, 0.05); }
+    .farm-done-hit:active { transform: scale(0.94); }
+    .farm-done-chk {
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      accent-color: var(--green500);
+      cursor: pointer;
+    }
+
+    .stop-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--g500);
+      flex-shrink: 0;
+    }
+    .stop-row.done .stop-count { color: var(--green500); }
+
+    /* Click-revealed drawer (expanded only on click) */
+    .stop-detail {
+      padding-left: 42px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.24s ease, opacity 0.18s ease, margin-top 0.18s ease;
+    }
+    .stop-row.expanded .stop-detail {
+      max-height: 190px;
+      opacity: 1;
+      margin-top: 8px;
+    }
+    body.is-dragging-route .stop-detail,
+    .sortable-chosen .stop-detail,
+    .sortable-ghost .stop-detail,
+    .sortable-drag .stop-detail {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      margin-top: 0 !important;
+      overflow: hidden !important;
+      transition: none !important;
+    }
+    .stop-purpose {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--g700);
+      margin-bottom: 2px;
+    }
+    .stop-addr {
+      font-size: 12px;
+      color: var(--g500);
+      margin-bottom: 10px;
+    }
+    .stop-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .act-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: var(--g100);
+      color: var(--g700);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .act-btn:hover { background: var(--g200); color: var(--g900); }
+    .act-btn.primary { background: var(--weak-bg); color: var(--weak-fg); margin-left: auto; }
+    .act-btn.primary:hover { background: #c9e2ff; }
+    .act-btn.fill { background: var(--primary); color: #fff; }
+    .act-btn.fill:hover { background: var(--primary-hover); }
+    .act-btn.danger { background: var(--red50); color: var(--red600); }
+    .act-btn.danger:hover { background: #ffd4d6; }
+    .act-btn svg { width: 14px; height: 14px; stroke-width: 1.9; }
+
+    /* TDS Map Pins (Icon + Order Number) */
+    .pin {
+      height: 30px;
+      padding: 0 9px 0 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 12, 30, 0.28);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .pin:hover { transform: scale(1.1); }
+    .pin.high { background: var(--red500); }
+    .pin.done { background: var(--green500); }
+    .pin svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .sp-icon-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--weak-bg);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .sp-icon-badge.pig { background: var(--red50); color: var(--red500); }
+    .sp-icon-badge.chicken, .sp-icon-badge.dsnf { background: var(--green50); color: var(--green500); }
+    .sp-icon-badge svg { width: 15px; height: 15px; }
+
+    /* Detail / Mtrace / SOP Views (Tonal, no harsh borders) */
+    .block {
+      border-radius: var(--r-xl);
+      padding: 16px;
+      margin-bottom: 10px;
+      background: var(--g50);
+    }
+    .block.subtle { background: var(--g100); }
+    .block-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g600);
+      margin-bottom: 10px;
+    }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .kv span { display: block; font-size: 11.5px; color: var(--g500); margin-bottom: 2px; }
+    .kv strong { font-size: 13.5px; font-weight: 600; color: var(--g900); }
+    .note-line {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      background: var(--canvas);
+      font-size: 12.5px;
+      color: var(--g700);
+    }
+    .sop-list { margin: 8px 0 0 16px; font-size: 12.5px; color: var(--g700); line-height: 1.6; }
+    .sop-hover { cursor: pointer; }
+    .sop-hover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--g800);
+    }
+    .sop-hover-head span { font-size: 11.5px; color: var(--g500); font-weight: 500; }
+    .sop-hover-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.24s ease, opacity 0.18s ease, margin-top 0.18s ease;
+    }
+    .sop-hover:hover .sop-hover-body,
+    .sop-hover.open .sop-hover-body {
+      max-height: 240px;
+      opacity: 1;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--g200);
+    }
+    .more-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--canvas);
+      color: var(--g700);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .more-btn:hover { background: var(--g200); color: var(--g900); }
+
+    .input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: var(--r-md);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--g900);
+      background: var(--g100);
+    }
+    .input::placeholder { color: var(--g500); }
+    .input:focus { background: var(--canvas); border-color: var(--primary); }
+
+    .tag-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--g100);
+      border-radius: 10px;
+      font-size: 14px;
+      transition: background-color 0.15s ease;
+    }
+    .tag-row:last-child { border-bottom: none; }
+    .tag-row.is-done { background: var(--green50); border-bottom-color: transparent; margin-bottom: 4px; }
+    .tag-info { position: relative; flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+    .tag-done-cover {
+      position: absolute;
+      inset: -4px 8px -4px -4px;
+      background: var(--green50);
+      color: var(--green500);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 2px;
+      border-radius: 8px;
+    }
+    .tag-code { font-weight: 500; letter-spacing: 0.01em; color: var(--g600); }
+    .tag-code b { color: var(--g900); font-weight: 700; }
+    .tag-sub { font-size: 11.5px; color: var(--g400); }
+    .chk {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--g500); padding: 4px 0 8px; }
+    .cal-dow.weekend { color: var(--g300); }
+    .cal-day {
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--g800);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .cal-day:hover { background: var(--g100); }
+    .cal-day.today { font-weight: 700; color: var(--primary); background: var(--weak-bg); }
+    .cal-day.selected { background: var(--g900); color: #fff; font-weight: 700; }
+    .cal-day.selected .dot { background: #fff; }
+    .cal-day.empty { pointer-events: none; }
+    .cal-day.weekend { color: var(--g300); pointer-events: none; cursor: default; }
+    .dots { display: flex; gap: 3px; }
+    .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); }
+    .dot.pig { background: var(--red500); }
+    .dot.chicken { background: var(--green500); }
+
+    .sched-item {
+      border-radius: var(--r-lg);
+      padding: 14px;
+      margin-bottom: 8px;
+      background: var(--g50);
+    }
+
+    /* TDS Modal */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 12, 30, 0.36);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--canvas);
+      border-radius: var(--r-panel);
+      padding: 24px;
+      box-shadow: var(--shadow-rail);
+      max-height: 90%;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--g900); }
+    .field { margin-top: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--g600); margin-bottom: 6px; }
+    .btn-full {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--r-xl);
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .btn-full:hover { background: var(--primary-hover); }
+    .btn-full.ghost { background: var(--g100); color: var(--g700); }
+    .btn-full.ghost:hover { background: var(--g200); }
+
+    .check-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 13px; color: var(--g700); }
+    .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* TDS Toast */
+    .toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 3000;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Touch Devices (Galaxy Tab 11" & Tablets) */
+    @media (hover: none), (pointer: coarse) {
+      .rail-tools { opacity: 0.9; }
+      .rail-meta {
+        max-height: 46px;
+        opacity: 1;
+        padding: 9px 18px;
+        border-bottom-color: var(--line);
+      }
+      .icon-btn { width: 40px; height: 40px; }
+      .stop-row { padding: 13px 12px; }
+      .act-btn { height: 38px; padding: 0 12px; font-size: 12px; }
+      .zoom-float button { width: 44px; height: 44px; }
+      .farm-done-hit { width: 46px; height: 46px; margin: -12px -10px -12px -4px; }
+      .farm-done-chk { width: 24px; height: 24px; }
+    }
+
+    /* Galaxy Tab 11" Landscape (1024px ~ 1366px, 16:10) */
+    @media (min-width: 900px) and (max-width: 1366px) and (orientation: landscape) {
+      .rail { width: 348px; top: 14px; right: 14px; bottom: 14px; }
+      .eta-float { top: 14px; right: 376px; }
+      .map-fab-group { bottom: 14px; right: 376px; }
+      .logo-float { top: 14px; left: 14px; padding: 10px 15px; }
+    }
+
+    /* Tablet Portrait (Galaxy Tab 11" portrait 711~880px) & Mobile */
+    @media (max-width: 899px) {
+      .logo-float { top: 14px; left: 14px; padding: 2px; }
+      .logo-float img { height: 24px; }
+      .eta-float { top: 12px; right: 12px; padding: 7px 12px; gap: 6px; }
+      .eta-time { font-size: 13.5px; }
+      .rail {
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        height: 44%;
+        border-radius: 20px;
+      }
+      .rail.tall { height: 68%; }
+      .rail-tools { opacity: 1; }
+      .rail-meta {
+        max-height: 44px;
+        opacity: 1;
+        padding: 8px 16px;
+        border-bottom-color: var(--line);
+      }
+      .zoom-float { bottom: calc(44% + 22px); left: 12px; }
+      .map-fab-group { bottom: calc(44% + 22px); right: 12px; }
+    }
+
+    /* Full-Screen Login & AI Briefing Overlays (scoped inside app-shell for tablet frame) */
+    .login-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      background:
+        linear-gradient(180deg, rgba(240, 246, 242, 0.36) 0%, rgba(20, 38, 28, 0.34) 100%),
+        url('/login-bg.jpg') center / cover no-repeat,
+        linear-gradient(160deg, #dcebe2 0%, #f1f6f3 55%, #d6e4da 100%);
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    .login-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 24px;
+      padding: 36px 28px 28px;
+      box-shadow: 0 24px 60px rgba(15, 32, 24, 0.16);
+      text-align: center;
+    }
+    .login-logo {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .login-sub {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--g700);
+      margin: 0 0 26px;
+      letter-spacing: -0.01em;
+    }
+    .login-field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--g600);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+    .login-input {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+      border: 1.5px solid var(--g200);
+      background: #fff;
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--g900);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .login-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.14);
+    }
+    .login-err {
+      min-height: 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--red500);
+      text-align: left;
+      margin: 4px 2px 12px;
+    }
+    .login-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .login-btn:hover { background: var(--primary-hover); }
+    .login-btn:active { transform: scale(0.98); }
+    .login-foot {
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--g400);
+    }
+
+    .briefing-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 8900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.36s ease, visibility 0.36s ease;
+    }
+    .briefing-screen.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .briefing-card {
+      width: 100%;
+      max-width: 392px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 28px 26px 24px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.04);
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.34s ease;
+      word-break: keep-all;
+    }
+    .briefing-screen.open .briefing-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .briefing-card > * {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .briefing-screen.open .briefing-card > * { opacity: 1; transform: translateY(0); }
+    .briefing-screen.open .briefing-card > :nth-child(1) { transition-delay: 0.05s; }
+    .briefing-screen.open .briefing-card > :nth-child(2) { transition-delay: 0.10s; }
+    .briefing-screen.open .briefing-card > :nth-child(3) { transition-delay: 0.13s; }
+    .briefing-screen.open .briefing-card > :nth-child(4) { transition-delay: 0.17s; }
+    .briefing-screen.open .briefing-card > :nth-child(5) { transition-delay: 0.21s; }
+    .briefing-screen.open .briefing-card > :nth-child(6) { transition-delay: 0.25s; }
+    .brief-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brief-agent {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brief-orb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3182f6 0%, #5b9dff 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(49, 130, 246, 0.26);
+    }
+    .brief-orb::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(49, 130, 246, 0.2);
+      animation: briefPulse 2.6s ease-out infinite;
+    }
+    .brief-orb.speaking svg path {
+      transform-origin: center;
+      animation: waveBob 0.75s ease-in-out infinite alternate;
+    }
+    .brief-orb.speaking svg path:nth-child(2) { animation-delay: 0.12s; }
+    .brief-orb.speaking svg path:nth-child(3) { animation-delay: 0.24s; }
+    .brief-orb.speaking svg path:nth-child(4) { animation-delay: 0.36s; }
+    .brief-orb.speaking svg path:nth-child(5) { animation-delay: 0.48s; }
+    @keyframes waveBob {
+      from { transform: scaleY(0.55); }
+      to { transform: scaleY(1.05); }
+    }
+    @keyframes briefPulse {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    .brief-agent-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--g700);
+      letter-spacing: -0.01em;
+    }
+    .brief-tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 12, 30, 0.07);
+      background: rgba(242, 244, 246, 0.75);
+      color: var(--g600);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .brief-tts-btn:hover { background: var(--g200); color: var(--g800); }
+    .brief-tts-btn.speaking {
+      background: var(--weak-bg);
+      border-color: rgba(49, 130, 246, 0.22);
+      color: var(--primary);
+    }
+    .brief-greeting {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--g900);
+      letter-spacing: -0.03em;
+      line-height: 1.28;
+      margin: 0 0 5px;
+    }
+    .brief-date {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--g500);
+      margin: 0 0 16px;
+      letter-spacing: -0.01em;
+    }
+    .brief-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .brief-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 29px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(242, 244, 246, 0.9);
+      color: var(--g700);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brief-chip.primary {
+      background: var(--weak-bg);
+      color: var(--primary);
+    }
+    .brief-body {
+      background: rgba(242, 244, 246, 0.65);
+      border: 1px solid rgba(0, 12, 30, 0.04);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      letter-spacing: -0.015em;
+      color: var(--g700);
+      margin-bottom: 20px;
+    }
+    .brief-body p { margin: 0 0 8px; }
+    .brief-body p:last-child { margin-bottom: 0; }
+    .brief-body strong { color: var(--g900); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="app-shell" id="app-shell">
+      <div id="field-map"></div>
+
+      <!-- Full-Screen Login Overlay -->
+      <div class="login-screen" id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-heading">
+        <div class="login-card">
+          <img src="/lhca-official-logo.png" alt="가축위생방역지원본부" class="login-logo" />
+          <p class="login-sub" id="login-heading">팜스플러스</p>
+          <form id="login-form" novalidate>
+            <div class="login-field">
+              <label for="login-id">ID</label>
+              <input type="text" id="login-id" class="login-input" placeholder="아이디 입력" autocomplete="username" enterkeyhint="next" autofocus />
+            </div>
+            <div class="login-field">
+              <label for="login-pw">PW</label>
+              <input type="password" id="login-pw" class="login-input" placeholder="비밀번호 입력" autocomplete="current-password" enterkeyhint="done" />
+            </div>
+            <div class="login-err" id="login-err" role="alert"></div>
+            <button type="submit" class="login-btn">로그인</button>
+          </form>
+          <div class="login-foot">가축위생방역지원본부 · 현장 방역사 전용</div>
+        </div>
+      </div>
+
+      <!-- AI Assistant Welcome & Daily Briefing Overlay -->
+      <div class="briefing-screen" id="briefing-screen" role="dialog" aria-modal="true" aria-labelledby="brief-greeting">
+        <div class="briefing-card">
+          <div class="brief-top">
+            <div class="brief-agent">
+              <span class="brief-orb" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v18"/>
+                  <path d="M8 8v8"/>
+                  <path d="M16 8v8"/>
+                  <path d="M4 11v2"/>
+                  <path d="M20 11v2"/>
+                </svg>
+              </span>
+              <span class="brief-agent-name">AI 방역 비서</span>
+            </div>
+            <button type="button" class="brief-tts-btn" id="btn-brief-tts" aria-pressed="false">음성 듣기</button>
+          </div>
+          <h2 class="brief-greeting" id="brief-greeting">안녕하세요, 방역사님</h2>
+          <p class="brief-date" id="brief-date"></p>
+          <div class="brief-chips" id="brief-chips"></div>
+          <div class="brief-body" id="brief-body"></div>
+          <button type="button" class="login-btn" id="btn-brief-start">지도로 시작하기</button>
+        </div>
+      </div>
+
+      <!-- Top-Left Official LHCA Logo Only -->
+      <a href="/field" class="logo-float" aria-label="가축위생방역지원본부 홈">
+        <img src="/lhca-official-logo.png" alt="가축위생방역지원본부" />
+      </a>
+
+      <!-- Top-Right Map Total Travel Time Badge (left of rail) -->
+      <div class="eta-float" id="eta-float">
+        <span class="eta-time" id="eta-time">계산 중...</span>
+        <span class="eta-sub" id="eta-dist">-</span>
+        <span class="eta-src" id="eta-src">도로</span>
+        <button id="btn-navi-mode" class="btn-navi-start" type="button">안내 시작</button>
+      </div>
+
+      <!-- Navigation HUD Card -->
+      <div class="navi-hud" id="navi-hud">
+        <div class="navi-hud-top">
+          <span id="nh-step">구간 1 / 5</span>
+          <span id="nh-eta-clock">-</span>
+        </div>
+        <div class="navi-hud-dest" id="nh-dest">-</div>
+        <div style="font-size:12px; color:#b0b8c1;" id="nh-sub">-</div>
+        <div class="navi-hud-meta">
+          <span class="navi-hud-dur" id="nh-dur">-</span>
+          <span class="navi-hud-dist" id="nh-dist">-</span>
+        </div>
+        <div class="navi-hud-actions">
+          <button id="nh-btn-app" class="navi-hud-btn app" type="button">카카오내비 앱</button>
+          <button id="nh-btn-next" class="navi-hud-btn next" type="button">도착 · 다음</button>
+          <button id="nh-btn-stop" class="navi-hud-btn stop" type="button">종료</button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Floating Zoom Controls -->
+      <div class="zoom-float">
+        <button id="btn-zoom-in" type="button" aria-label="확대">+</button>
+        <button id="btn-zoom-out" type="button" aria-label="축소">−</button>
+      </div>
+
+      <!-- Bottom-Right Floating Buttons (next to rail) -->
+      <div class="map-fab-group">
+        <button id="btn-gps" class="recalc-float" type="button" title="현재 위치 기준 최단거리 재계산" aria-label="최단거리 재계산" style="width:44px; padding:0; justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="color:var(--g800);"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Right Floating Route Rail -->
+      <aside class="rail" id="rail">
+        <div class="rail-head">
+          <div class="rail-title-wrap">
+            <h1 class="rail-title" id="rail-title">12월 18일 (금)</h1>
+            <span class="rail-sub" id="rail-sub">5</span>
+          </div>
+          <div class="rail-tools" id="rail-tools">
+            <button id="btn-back" class="icon-btn" type="button" title="동선으로" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button id="btn-add-farm" class="icon-btn" type="button" title="농가 검색 및 동선 추가">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="btn-cal" class="icon-btn" type="button" title="일정 캘린더">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
+            <button id="btn-alert" class="icon-btn" type="button" title="도착 알림 설정">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <button id="btn-ezi" class="icon-btn" type="button" title="농업e지 불러오기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+            </button>
+            <button id="btn-tab-preview" class="icon-btn" type="button" title="갤럭시탭 11인치 비율 미리보기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="12" x2="6.01" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="rail-meta" id="rail-meta">
+          <span class="meta-text" id="meta-text">48.2 km · 0 / 32두</span>
+          <div class="seg" id="mode-seg">
+            <button type="button" data-mode="shortest" class="active">최단</button>
+            <button type="button" data-mode="biosecurity">방역</button>
+          </div>
+        </div>
+
+        <div class="rail-body" id="view-route"></div>
+        <div class="rail-body" id="view-cal" style="display:none;"></div>
+        <div class="rail-body" id="view-detail" style="display:none;"></div>
+      </aside>
+
+      <!-- 농가정보 상세 Modal (사진 + 기본정보 + 특이사항) -->
+      <div class="modal-bg" id="modal-farm-info">
+        <div class="modal" style="max-width:440px;">
+          <div class="modal-head">
+            <h3 id="fi-title">농가정보</h3>
+            <button class="icon-btn close-modal" data-target="modal-farm-info" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="fi-body"></div>
+        </div>
+      </div>
+
+      <!-- 농가 검색 · 추가 Modal (50개 농가 DB) -->
+      <div class="modal-bg" id="modal-add-farm">
+        <div class="modal" style="max-width:440px;">
+          <div class="modal-head">
+            <h3>농가 검색 · 동선 추가</h3>
+            <button class="icon-btn close-modal" data-target="modal-add-farm" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <input id="farm-search-input" class="input" type="text" placeholder="농가명, 농가번호, 소독소 검색 (예: 홍동, 광천, 301012)" autocomplete="off" />
+          <div id="farm-search-count" style="font-size:11px; color:var(--ink-3); margin:8px 2px 6px;">전체 50개소</div>
+          <div id="farm-search-list" style="max-height:340px; overflow-y:auto; border-top:1px solid var(--line);"></div>
+        </div>
+      </div>
+
+      <!-- 농업e지 Modal -->
+      <div class="modal-bg" id="modal-ezi">
+        <div class="modal">
+          <div class="modal-head">
+            <h3>농업e지 목록 불러오기</h3>
+            <button class="icon-btn close-modal" data-target="modal-ezi" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p style="font-size:12.5px; color:var(--ink-2); line-height:1.5;">
+            농업e지에서 내려받은 엑셀(CSV/XLSX) 파일을 업로드하면 농가별 주소와 목표 채혈두수가 자동으로 등록됩니다.
+          </p>
+          <div style="margin-top:14px; border:1px dashed var(--line-strong); border-radius:12px; padding:26px 16px; text-align:center; background:var(--surface-subtle);">
+            <div style="font-size:12.5px; font-weight:600; color:var(--ink);">파일을 선택하거나 끌어다 놓으세요</div>
+            <div style="font-size:11px; color:var(--ink-3); margin-top:4px;">CSV, XLSX 지원 (시안 단계)</div>
+          </div>
+          <button id="btn-apply-sample" class="btn-full" type="button">샘플 목록 (10농가) 적용</button>
+        </div>
+      </div>
+
+      <!-- GPS Alert Modal -->
+      <div class="modal-bg" id="modal-alert">
+        <div class="modal">
+          <div class="modal-head">
+            <h3>차량 GPS 도착 알림</h3>
+            <button class="icon-btn close-modal" data-target="modal-alert" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="block subtle" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px;">
+            <span style="font-size:12px; font-weight:600;">경기 82라 4512 · GPS 연동</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="al-enabled" class="chk" checked /> 자동발송
+            </label>
+          </div>
+          <div class="field">
+            <label>발송 채널</label>
+            <div class="seg" style="width:100%;" id="al-channels">
+              <button type="button" data-ch="kakao" class="active" style="flex:1; padding:6px 0;">알림톡</button>
+              <button type="button" data-ch="sms" style="flex:1; padding:6px 0;">문자</button>
+              <button type="button" data-ch="ai_call" style="flex:1; padding:6px 0;">AI 전화</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>발송 시점</label>
+            <div class="check-row">
+              <label><input type="checkbox" id="al-prev" checked /> 전날 18:00</label>
+              <label><input type="checkbox" id="al-30" checked /> 30분 전</label>
+              <label><input type="checkbox" id="al-10" checked /> 10분 전</label>
+            </div>
+          </div>
+          <div class="block subtle" id="al-preview" style="margin-top:12px; font-size:12px; color:var(--ink-2); line-height:1.5;"></div>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-al-test" class="btn-full ghost" type="button">테스트 발송</button>
+            <button id="btn-al-save" class="btn-full" type="button">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Schedule Modal -->
+      <div class="modal-bg" id="modal-sched">
+        <div class="modal">
+          <div class="modal-head">
+            <h3>새 채혈 일정 등록</h3>
+            <button class="icon-btn close-modal" data-target="modal-sched" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
+            <div class="field"><label>날짜</label><input type="date" id="sc-date" class="input" value="2026-12-23" /></div>
+            <div class="field"><label>시각</label><input type="time" id="sc-time" class="input" value="10:00" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px;">
+            <div class="field">
+              <label>축종</label>
+              <select id="sc-species" class="input">
+                <option value="한우">한우</option>
+                <option value="육우">육우</option>
+                <option value="돼지" selected>돼지</option>
+                <option value="닭">닭</option>
+              </select>
+            </div>
+            <div class="field"><label>방문 목적 (SOP)</label><select id="sc-sop" class="input"></select></div>
+          </div>
+          <div id="sc-sop-info" class="block subtle" style="margin-top:10px; font-size:11.5px; color:var(--ink-2); padding:9px 11px;"></div>
+          <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:8px;">
+            <div class="field"><label>농가명</label><input type="text" id="sc-farm" class="input" placeholder="예: 대풍 양돈농장" /></div>
+            <div class="field"><label>두수</label><input type="number" id="sc-heads" class="input" value="19" min="1" /></div>
+          </div>
+          <div class="field"><label>축주 성함</label><input type="text" id="sc-owner" class="input" placeholder="예: 홍길동" /></div>
+          <div class="field">
+            <label>알림 예약</label>
+            <div class="check-row">
+              <label><input type="checkbox" id="sc-me" checked /> 나 (전날·당일 08:00)</label>
+              <label><input type="checkbox" id="sc-ow" checked /> 축주 (전날·30분 전)</label>
+            </div>
+          </div>
+          <button id="btn-sc-save" class="btn-full" type="button">일정 등록</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+  <div class="tab-badge">Galaxy Tab 11&quot; (16:10 · 1280×800) Preview</div>
+
+  <script>
+    const KAKAO_JS_KEY = 'f00ec30212fc66630bd5122976a9ce4c';
+
+    // 카카오내비 길찾기 (모바일 앱 호출 + PC/미설치 시 카카오맵 웹 길찾기)
+    function openKakaoNavi(farm) {
+      const name = encodeURIComponent(farm.name);
+      const webUrl = `https://map.kakao.com/link/to/${name},${farm.lat},${farm.lng}`;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      try {
+        if (isMobile && window.Kakao) {
+          if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
+          if (Kakao.Navi && typeof Kakao.Navi.start === 'function') {
+            Kakao.Navi.start({
+              name: farm.name,
+              x: farm.lng,
+              y: farm.lat,
+              coordType: 'wgs84',
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to web directions
+      }
+      window.open(webUrl, '_blank', 'noopener,noreferrer');
+      toast(`${farm.name} 카카오내비(웹) 길찾기를 열었어요`);
+    }
+
+    // 기준 출발지: 충청남도 홍성군 홍성읍 구항길 380 (카카오 로컬 API 실측 좌표)
+    const START_DEFAULT = { lat: 36.587627, lng: 126.638516, label: '출발 · 구항길 380 (서부사무소)' };
+    const MY_POS = { ...START_DEFAULT };
+
+    const SOP = {
+      cow_fmd: {
+        group: '소',
+        title: '구제역 항체(SP) 예찰',
+        heads: 16,
+        breakdown: '무작위 16두 이상 (6~12개월령 송아지 포함)',
+        tube: 'SST 혈청관',
+        rules: ['법정 항체기준 80% 이상', '개체별 귀표 라벨링 및 1두 1바늘', '2~8℃ 냉장 보관, 2일 이내 송부'],
+      },
+      cow_brucella: {
+        group: '소',
+        title: '브루셀라병 검사',
+        heads: 12,
+        breakdown: '12개월령 이상 대상 개체 전두수',
+        tube: 'SST 혈청관',
+        rules: ['대상 개체 개별 전수 채혈', '귀표번호 대조 필수 (오채혈 방지)', '시료채취내역서 첨부'],
+      },
+      pig_fmd_all: {
+        group: '돼지',
+        title: '구제역 항체 예찰 (일관)',
+        heads: 19,
+        breakdown: '비육돈 16두 + 모돈·종돈 3두',
+        tube: 'SST 혈청관',
+        rules: ['비육돈 100~140일령↑ 안배 / 초·경산돈 혼합', '법정 기준: 모돈 60%↑ · 비육돈 30%↑', '2~8℃ 냉장 보관, 2일 이내 송부'],
+      },
+      pig_fmd_fin: {
+        group: '돼지',
+        title: '구제역 항체 예찰 (비육)',
+        heads: 16,
+        breakdown: '비육돈 16두',
+        tube: 'SST 혈청관',
+        rules: ['출하 대기 구간(100~140일령↑) 선정', '법정 기준: 비육돈 30% 이상'],
+      },
+      pig_asf: {
+        group: '돼지',
+        title: 'ASF 정기예찰',
+        heads: 10,
+        breakdown: '모돈 5두 + 비육돈 5두',
+        tube: 'EDTA 전혈관 (보라색, 3~7ml)',
+        rules: ['폐사체·고열축 최우선 채취', '2~4℃ 냉장, 48시간 이내 송부'],
+      },
+      chicken_ai: {
+        group: '닭',
+        title: '고병원성 AI 예찰',
+        heads: 20,
+        breakdown: '인후두 20 + 총배설강 20 + 혈청 20',
+        tube: '수송배지 스왑 + 혈청관',
+        rules: ['개방형 사육사 우선 · 환경분변 20점', '주령·사양형태 기재 내역서 첨부'],
+      },
+      dsnf: {
+        group: '소독소',
+        title: '거점소독시설 경유',
+        heads: 1,
+        breakdown: '차량 내·외부 세척 및 소독',
+        tube: '소독필증 발급/확인',
+        rules: ['농가 방문 전·후 및 축종 변경 시 경유 권장', '바퀴·하부·운전석 발판 소독 철저'],
+      },
+    };
+
+    // 10~50두 랜덤 이력번호 생성기 (시안용)
+    function makeCattle(prefix, count) {
+      const sexes = ['암', '암', '암', '거세', '수'];
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const last4 = String(1000 + i * 7 + (prefix % 9)).padStart(4, '0').slice(-4);
+        const age = 8 + ((i * 5 + prefix) % 42);
+        const sex = sexes[(i + prefix) % sexes.length];
+        out.push({
+          tag: `0021-${prefix}-${last4}`,
+          sex,
+          age,
+          target: age >= 12,
+          checked: false,
+        });
+      }
+      return out;
+    }
+    const rand10to50 = () => Math.floor(Math.random() * 41) + 10;
+
+    const TODAY_DATE = '2026-12-18';
+
+    // 홍성군 읍·면 좌표 중심 (50개 농가 DB 생성용)
+    const HS_TOWNS = [
+      { name: '홍성읍', lat: 36.6012, lng: 126.6608, ris: ['오관리', '고암리', '대교리', '옥암리', '남장리'] },
+      { name: '광천읍', lat: 36.5210, lng: 126.6250, ris: ['광천리', '신진리', '소암리', '상정리', '월림리'] },
+      { name: '홍북읍', lat: 36.6520, lng: 126.6780, ris: ['신경리', '대동리', '상하리', '봉신리', '갈산리'] },
+      { name: '금마면', lat: 36.6090, lng: 126.7260, ris: ['가산리', '부평리', '화양리', '죽림리', '장성리'] },
+      { name: '홍동면', lat: 36.5650, lng: 126.7050, ris: ['운월리', '팔괘리', '금평리', '효학리', '문당리'] },
+      { name: '장곡면', lat: 36.5190, lng: 126.7120, ris: ['도산리', '신동리', '옥계리', '화계리', '지정리'] },
+      { name: '은하면', lat: 36.5480, lng: 126.5780, ris: ['대천리', '장척리', '목현리', '화봉리', '유송리'] },
+      { name: '결성면', lat: 36.5660, lng: 126.5440, ris: ['읍내리', '교항리', '금곡리', '무량리', '성남리'] },
+      { name: '서부면', lat: 36.5980, lng: 126.4950, ris: ['이호리', '남당리', '어사리', '판교리', '양곡리'] },
+      { name: '갈산면', lat: 36.6380, lng: 126.5740, ris: ['상촌리', '내갈리', '운곡리', '오두리', '취생리'] },
+      { name: '구항면', lat: 36.5950, lng: 126.6040, ris: ['오봉리', '마온리', '황곡리', '청광리', '내현리'] },
+    ];
+
+    // 신청 농가 (날짜별 단일 데이터 소스 — 모든 날짜에서 구항길 380 기준 최단거리 계산)
+    const FARMS = [
+      // --- 2026-12-18 (오늘: 소 3, 돼지 2) — 카카오 로컬 API 검증 좌표 ---
+      { id: 1, date: '2026-12-18', name: '홍성 한빛한우', owner: '김철수', phone: '010-2345-6789', farmNo: '301001', species: '한우', kind: 'cow', sopKey: 'cow_brucella', risk: 'low', addr: '충남 홍성군 금마면 가산리 112', lat: 36.627934, lng: 126.751525, chute: '유압 보정틀', memo: '오전 9~11시 농장주 상주, 진입로 양호', cattle: makeCattle(4829, rand10to50()) },
+      { id: 2, date: '2026-12-18', name: '홍동 솔바람목장', owner: '박민수', phone: '010-4567-8901', farmNo: '301002', species: '육우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 홍동면 문당리 78', lat: 36.542059, lng: 126.711123, chute: '유압 보정틀', memo: '소독시설 통과 후 주차, 외국인 근로자 1명', cattle: makeCattle(7731, rand10to50()) },
+      { id: 3, date: '2026-12-18', name: '구항 맑은목장', owner: '한상우', phone: '010-7123-4560', farmNo: '301003', species: '한우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 구항면 오봉리 88', lat: 36.611344, lng: 126.605538, chute: '유압 보정틀', memo: '우사 1동, 도착 10분 전 연락 요청', cattle: makeCattle(3340, rand10to50()) },
+      { id: 4, date: '2026-12-18', name: '광천 대풍양돈', owner: '강민혁', phone: '010-3456-7890', farmNo: '301004', species: '돼지', kind: 'pig', sopKey: 'pig_fmd_all', risk: 'high', addr: '충남 홍성군 광천읍 신진리 45', lat: 36.515530, lng: 126.631017, chute: '일관사육', memo: '방역복·장화 2중 교체 필수', pigGroups: [{ label: '비육돈', target: 16, done: 0 }, { label: '모돈·종돈', target: 3, done: 0 }], totalHeads: 1450 },
+      { id: 5, date: '2026-12-18', name: '은하 돼지영농', owner: '최정호', phone: '010-5678-9012', farmNo: '301005', species: '돼지', kind: 'pig', sopKey: 'pig_asf', risk: 'high', addr: '충남 홍성군 은하면 대천리', lat: 36.531833, lng: 126.591829, chute: '일관사육', memo: 'ASF 정기예찰 — 폐사체·고열축 우선 채취', pigGroups: [{ label: '모돈', target: 5, done: 0 }, { label: '비육돈', target: 5, done: 0 }], totalHeads: 980 },
+
+      // --- 2026-12-22 (화: 소 3, 돼지 2) ---
+      { id: 6, date: '2026-12-22', name: '홍북 청정축산', owner: '조은별', phone: '010-8234-5671', farmNo: '301006', species: '육우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 홍북읍 상하리', lat: 36.633862, lng: 126.654214, chute: '유압 보정틀', memo: '신축 축사, 자동 소독기 가동 중', cattle: makeCattle(5109, rand10to50()) },
+      { id: 7, date: '2026-12-22', name: '갈산 솔밭한우', owner: '서동현', phone: '010-9345-6782', farmNo: '301007', species: '한우', kind: 'cow', sopKey: 'cow_brucella', risk: 'medium', addr: '충남 홍성군 갈산면 상촌리 39', lat: 36.605478, lng: 126.554078, chute: '수동 보정틀', memo: '출하 예정 개체 거래전 검사', cattle: makeCattle(6642, rand10to50()) },
+      { id: 8, date: '2026-12-22', name: '결성 들녘농장', owner: '임태준', phone: '010-4456-7893', farmNo: '301008', species: '한우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 결성면 교항리', lat: 36.584582, lng: 126.536723, chute: '유압 보정틀', memo: '진입로 완만, 주차 공간 여유', cattle: makeCattle(7901, rand10to50()) },
+      { id: 9, date: '2026-12-22', name: '장곡 산마루돈사', owner: '정수진', phone: '010-6789-0123', farmNo: '301009', species: '돼지', kind: 'pig', sopKey: 'pig_fmd_fin', risk: 'high', addr: '충남 홍성군 장곡면 도산리 61', lat: 36.511799, lng: 126.704245, chute: '비육전문', memo: '오후 1시 이후 방문 선호', pigGroups: [{ label: '비육돈', target: 16, done: 0 }], totalHeads: 1120 },
+      { id: 10, date: '2026-12-22', name: '서부 하늘양돈', owner: '배지훈', phone: '010-5567-8904', farmNo: '301010', species: '돼지', kind: 'pig', sopKey: 'pig_fmd_all', risk: 'high', addr: '충남 홍성군 서부면 이호리', lat: 36.577296, lng: 126.506690, chute: '일관사육', memo: '대규모 농장 — 소독 철저', pigGroups: [{ label: '비육돈', target: 16, done: 0 }, { label: '모돈·종돈', target: 3, done: 0 }], totalHeads: 2100 },
+
+      // --- 2026-12-21 (월: 닭 1, 소 1, 돼지 1) ---
+      { id: 51, date: '2026-12-21', name: '홍성 황금빛양계', owner: '윤미영', phone: '010-6112-3344', farmNo: '301051', species: '닭', kind: 'chicken', sopKey: 'chicken_ai', risk: 'medium', addr: '충남 홍성군 홍성읍 남장리', lat: 36.584298, lng: 126.661099, chute: '개방형 평사', memo: 'AI 정기예찰 — 인후두·총배설강 스왑', pigGroups: [{ label: '인후두·총배설강 스왑', target: 20, done: 0 }, { label: '혈청', target: 20, done: 0 }], totalHeads: 12000 },
+      { id: 52, date: '2026-12-21', name: '금마 산들한우', owner: '오세훈', phone: '010-6223-4455', farmNo: '301052', species: '한우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 금마면 화양리', lat: 36.630074, lng: 126.715728, chute: '유압 보정틀', memo: '오전 방문 요청', cattle: makeCattle(9311, rand10to50()) },
+      { id: 53, date: '2026-12-21', name: '갈산 미소양돈', owner: '송지연', phone: '010-6334-5566', farmNo: '301053', species: '돼지', kind: 'pig', sopKey: 'pig_asf', risk: 'high', addr: '충남 홍성군 갈산면 운곡리', lat: 36.621459, lng: 126.561075, chute: '일관사육', memo: 'ASF 정기예찰', pigGroups: [{ label: '모돈', target: 5, done: 0 }, { label: '비육돈', target: 5, done: 0 }], totalHeads: 860 },
+
+      // --- 2026-12-23 (수: 돼지 1, 소 2) ---
+      { id: 54, date: '2026-12-23', name: '홍북 대성양돈', owner: '장현우', phone: '010-6445-6677', farmNo: '301054', species: '돼지', kind: 'pig', sopKey: 'pig_fmd_all', risk: 'high', addr: '충남 홍성군 홍북읍 대동리', lat: 36.645088, lng: 126.690060, chute: '일관사육', memo: '구제역 항체 예찰', pigGroups: [{ label: '비육돈', target: 16, done: 0 }, { label: '모돈·종돈', target: 3, done: 0 }], totalHeads: 1340 },
+      { id: 55, date: '2026-12-23', name: '장곡 청솔한우', owner: '권기태', phone: '010-6556-7788', farmNo: '301055', species: '한우', kind: 'cow', sopKey: 'cow_brucella', risk: 'low', addr: '충남 홍성군 장곡면 신동리', lat: 36.520887, lng: 126.691981, chute: '유압 보정틀', memo: '브루셀라 거래전 검사', cattle: makeCattle(9520, rand10to50()) },
+      { id: 56, date: '2026-12-23', name: '결성 햇살목장', owner: '안선영', phone: '010-6667-8899', farmNo: '301056', species: '육우', kind: 'cow', sopKey: 'cow_fmd', risk: 'low', addr: '충남 홍성군 결성면 금곡리', lat: 36.535643, lng: 126.558442, chute: '유압 보정틀', memo: '오후 2시 이후 방문', cattle: makeCattle(9644, rand10to50()) },
+    ];
+    FARMS.forEach((f) => { if (f.kind === 'cow') f.totalHeads = f.cattle.length; });
+
+    // 백그라운드 홍성군 농가 DB 50개 생성 (검색/+ 추가용)
+    const FARM_DB = (() => {
+      const prefixes = ['황금', '푸른', '새벽', '늘푸른', '행복', '미소', '햇살', '산들', '고향', '태양', '으뜸', '사랑', '우정', '대성', '풍년', '반석', '드림', '자연', '청솔', '한울'];
+      const cowSuffix = ['한우농장', '한우목장', '축산', '육우목장', '영농조합'];
+      const pigSuffix = ['양돈농장', '돈사', '양돈영농', '돼지농장'];
+      const surnames = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송', '류', '홍'];
+      const given = ['민수', '영호', '지훈', '성민', '현우', '수진', '은지', '정호', '동현', '태준', '상우', '미영', '준호', '재현', '선영', '경수', '병철', '영숙', '기태', '승호'];
+      // 카카오 로컬 API 검증 도로명/실제 장소 좌표 40개
+      const REAL_SPOTS = [["충남 홍성군 광천읍 오서길351번길 8-3",36.481458,126.638663],["충남 홍성군 금마면 봉수산로850번길 89",36.62794,126.74573],["충남 홍성군 장곡면 홍남동로473번길 79-22",36.508894,126.6974],["충남 홍성군 은하면 충서로69번길 87",36.490647,126.612545],["충남 홍성군 장곡면 무한로1181번길 35-4",36.511916,126.756041],["충남 홍성군 결성면 홍남서로843번길 160",36.534535,126.563099],["충남 홍성군 광천읍 광금남로63번길 175",36.532796,126.652431],["충남 홍성군 홍동면 원천1길 61",36.552298,126.659023],["충남 홍성군 홍동면 충절로 619",36.578538,126.705835],["충남 홍성군 장곡면 장곡동길 660",36.537573,126.739018],["충남 홍성군 갈산면 갈산로121번길 8",36.603423,126.552643],["충남 홍성군 서부면 남당항로 231",36.540886,126.472203],["충남 홍성군 서부면 홍남서로375번길 9",36.543861,126.518446],["충남 홍성군 홍성읍 월계1길 80",36.603787,126.644442],["충남 홍성군 홍북읍 내용길 521",36.637428,126.702552],["충남 홍성군 홍성읍 청기2길 2",36.610345,126.649915],["충남 홍성군 구항면 거북로 440",36.570518,126.609295],["충남 홍성군 갈산면 백야로347번길 91",36.583336,126.547319],["충남 홍성군 장곡면 홍남동로 305-12",36.512294,126.67702],["충남 홍성군 홍동면 초롱산길 113",36.566476,126.734693],["충남 홍성군 서부면 거차1길 10",36.565198,126.471873],["충남 홍성군 금마면 홍양길 518",36.601026,126.721941],["충남 홍성군 홍성읍 소향길 76-7",36.610881,126.655348],["충남 홍성군 결성면 형산1길 22",36.58476,126.570606],["충남 홍성군 홍북읍 매죽헌길 323",36.642724,126.722395],["충남 홍성군 홍동면 광금북로114번길 144",36.577733,126.73293],["충남 홍성군 금마면 봉수산로419번길 67-8",36.587327,126.749117],["충남 홍성군 장곡면 홍장남로144번길 144",36.514418,126.709614],["충남 홍성군 금마면 봉수산로348번길 41",36.589047,126.761632],["충남 홍성군 광천읍 오서길 50",36.500968,126.631107],["충남 홍성군 홍성읍 문화로 108",36.597047,126.663151],["충남 홍성군 홍북읍 홍북로 450",36.649629,126.692635],["충남 홍성군 금마면 광금북로 478",36.611948,126.732674],["충남 홍성군 홍동면 홍장남로 712",36.559093,126.688112],["충남 홍성군 광천읍 광천로 342",36.504604,126.624964],["충남 홍성군 갈산면 갈산로 104",36.604172,126.550261],["충남 홍성군 장곡면 홍남동로 461",36.50515,126.691283],["충남 홍성군 구항면 구항길 109",36.587808,126.610817],["충남 홍성군 은하면 은하로 258",36.531961,126.590497],["충남 홍성군 결성면 홍남서로738번길 5",36.524294,126.546665]];
+      const db = [...FARMS.map((f) => ({ ...f }))];
+      for (let i = 11; i <= 50; i++) {
+        const town = HS_TOWNS[(i * 3) % HS_TOWNS.length];
+        const ri = town.ris[i % town.ris.length];
+        const isPig = i % 3 === 0;
+        const kind = isPig ? 'pig' : 'cow';
+        const species = isPig ? '돼지' : (i % 4 === 0 ? '육우' : '한우');
+        const pfx = prefixes[(i * 7) % prefixes.length];
+        const sfx = isPig ? pigSuffix[i % pigSuffix.length] : cowSuffix[i % cowSuffix.length];
+        const owner = surnames[(i * 5) % surnames.length] + given[(i * 11) % given.length];
+        const latOff = (((i * 17) % 41) - 20) * 0.0011;
+        const lngOff = (((i * 23) % 41) - 20) * 0.0013;
+        const farmNo = String(301000 + i);
+        const cattle = isPig ? null : makeCattle(2000 + i * 73, 10 + ((i * 13) % 41));
+        const pigSop = i % 6 === 0 ? 'pig_asf' : (i % 2 === 0 ? 'pig_fmd_fin' : 'pig_fmd_all');
+        db.push({
+          id: i,
+          date: null,
+          name: `${town.name.replace(/[읍면]/, '')} ${pfx}${sfx}`,
+          owner,
+          phone: `010-${String(2000 + i * 37).slice(-4)}-${String(4000 + i * 53).slice(-4)}`,
+          farmNo,
+          species,
+          kind,
+          sopKey: isPig ? pigSop : (i % 2 === 0 ? 'cow_fmd' : 'cow_brucella'),
+          risk: isPig ? 'high' : (i % 5 === 0 ? 'medium' : 'low'),
+          addr: REAL_SPOTS[i - 11] ? REAL_SPOTS[i - 11][0] : `충남 홍성군 ${town.name} ${ri}`,
+          lat: REAL_SPOTS[i - 11] ? REAL_SPOTS[i - 11][1] : town.lat,
+          lng: REAL_SPOTS[i - 11] ? REAL_SPOTS[i - 11][2] : town.lng,
+          chute: isPig ? (pigSop === 'pig_fmd_fin' ? '비육전문' : '일관사육') : (i % 5 === 0 ? '수동 보정틀' : '유압 보정틀'),
+          memo: `${town.name} 등록 농가 (도착 전 연락 권장)`,
+          cattle,
+          pigGroups: isPig ? (pigSop === 'pig_asf' ? [{ label: '모돈', target: 5, done: 0 }, { label: '비육돈', target: 5, done: 0 }] : pigSop === 'pig_fmd_fin' ? [{ label: '비육돈', target: 16, done: 0 }] : [{ label: '비육돈', target: 16, done: 0 }, { label: '모돈·종돈', target: 3, done: 0 }]) : null,
+          totalHeads: isPig ? 600 + ((i * 97) % 1800) : cattle.length,
+        });
+      }
+      return db;
+    })();
+
+    let mode = 'shortest';
+    let customOrderByDate = {};
+    let sortableInst = null;
+    let activeDate = TODAY_DATE;
+    let currentView = 'cal'; // 'cal' | 'route' | 'detail'
+    let selectedId = 1;
+    let tagQuery = '';
+    let showAllCattle = false;
+    let calDate = TODAY_DATE;
+    function isWeekendDate(ds) {
+      if (!ds) return false;
+      const dow = new Date(ds + 'T00:00:00').getDay();
+      return dow === 0 || dow === 6;
+    }
+    let alertCfg = { enabled: true, ch: 'kakao', prev: true, t30: true, t10: true };
+    let map = null;
+    let roadOverlays = [];
+    let pinOverlays = [];
+    let dsnfOverlays = [];
+    let activePopup = null;
+    let activeTip = null;
+    let routeReqSeq = 0;
+    let dsnfItems = [];
+    let showDsnf = true;
+    let pinMap = new Map();
+
+    function clearOverlays(arr) {
+      arr.forEach((o) => o && o.setMap(null));
+      arr.length = 0;
+    }
+
+    function hideTip() {
+      if (activeTip) { activeTip.setMap(null); activeTip = null; }
+    }
+
+    function showTip(lat, lng, text, yOffset = 1.65) {
+      hideTip();
+      if (!map || !window.kakao) return;
+      const el = document.createElement('div');
+      el.className = 'k-tip';
+      el.textContent = text;
+      activeTip = new kakao.maps.CustomOverlay({
+        map,
+        position: new kakao.maps.LatLng(lat, lng),
+        content: el,
+        xAnchor: 0.5,
+        yAnchor: yOffset,
+        zIndex: 40,
+      });
+    }
+
+    function formatArrivalClock(durSec) {
+      const d = new Date(Date.now() + durSec * 1000);
+      const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+      const ap = h < 12 ? '오전' : '오후';
+      const hh = h % 12 === 0 ? 12 : h % 12;
+      return `${ap} ${hh}:${m} 도착 예정`;
+    }
+
+    function updateNaviHud(zoomToLeg = true) {
+      const hud = document.getElementById('navi-hud');
+      const totalSegs = currentWaypoints.length - 1;
+      if (!naviActive || totalSegs <= 0) {
+        stopNaviMode();
+        return;
+      }
+      if (naviStepIdx >= totalSegs) {
+        toast('모든 구간 안내가 완료됐어요!');
+        stopNaviMode();
+        return;
+      }
+      hud.classList.add('open');
+      const from = currentWaypoints[naviStepIdx];
+      const to = currentWaypoints[naviStepIdx + 1];
+      const seg = lastRouteSegments?.[naviStepIdx];
+      const durS = seg ? seg.durationS : Math.round((distKm(from, to) / 38) * 3600);
+      const km = seg ? (seg.distanceM / 1000).toFixed(1) : distKm(from, to).toFixed(1);
+
+      document.getElementById('nh-step').textContent = `구간 ${naviStepIdx + 1} / ${totalSegs}`;
+      document.getElementById('nh-eta-clock').textContent = formatArrivalClock(durS);
+      document.getElementById('nh-dest').textContent = to.name || '다음 목적지';
+      document.getElementById('nh-sub').textContent = `${from.name}에서 출발 · 다음 목적지로 이동 중`;
+      document.getElementById('nh-dur').textContent = formatDuration(durS);
+      document.getElementById('nh-dist').textContent = `${km} km`;
+      document.getElementById('nh-btn-next').textContent = naviStepIdx === totalSegs - 1 ? '안내 완료' : '도착 · 다음';
+
+      drawStraightRoute(currentWaypoints, currentHasDsnf, naviStepIdx);
+      if (zoomToLeg && map && window.kakao) {
+        const b = new kakao.maps.LatLngBounds();
+        if (Array.isArray(seg?.coords) && seg.coords.length >= 2) {
+          seg.coords.forEach(([lat, lng]) => b.extend(new kakao.maps.LatLng(lat, lng)));
+        } else {
+          b.extend(new kakao.maps.LatLng(from.lat, from.lng));
+          b.extend(new kakao.maps.LatLng(to.lat, to.lng));
+        }
+        const isWide = window.innerWidth >= 900;
+        map.setBounds(b, 140, isWide ? 404 : 36, isWide ? 80 : Math.round(window.innerHeight * 0.48), 80);
+      }
+    }
+
+    function startNaviMode() {
+      if (currentWaypoints.length < 2) {
+        toast('안내할 동선이 없어요');
+        return;
+      }
+      naviActive = true;
+      naviStepIdx = 0;
+      document.getElementById('btn-navi-mode').textContent = '안내 중';
+      closePopup(false);
+      updateNaviHud(true);
+      if (navigator.geolocation && gpsWatchId === null) {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (!map || !window.kakao) return;
+            const ll = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+            if (!gpsLiveOverlay) {
+              const dot = document.createElement('div');
+              dot.className = 'pin-gps-live';
+              gpsLiveOverlay = new kakao.maps.CustomOverlay({ map, position: ll, content: dot, xAnchor: 0.5, yAnchor: 0.5, zIndex: 55 });
+            } else {
+              gpsLiveOverlay.setPosition(ll);
+            }
+          },
+          () => {},
+          { enableHighAccuracy: true }
+        );
+      }
+    }
+
+    function stopNaviMode() {
+      naviActive = false;
+      document.getElementById('navi-hud').classList.remove('open');
+      document.getElementById('btn-navi-mode').textContent = '안내 시작';
+      if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+      if (gpsLiveOverlay) { gpsLiveOverlay.setMap(null); gpsLiveOverlay = null; }
+      drawStraightRoute(currentWaypoints, currentHasDsnf, -1);
+      fitRouteBounds(getOrdered());
+    }
+
+    function closePopup(restoreLines = true) {
+      if (activePopup) { activePopup.setMap(null); activePopup = null; }
+      if (restoreLines) {
+        if (activeHighlightIdx >= 0) {
+          drawStraightRoute(currentWaypoints, currentHasDsnf, -1);
+        }
+        syncRailSelection({ scroll: false });
+      }
+    }
+
+    function openPopup(lat, lng, innerHtml, onClose) {
+      closePopup(false);
+      hideTip();
+      if (!map || !window.kakao) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'k-popup';
+      wrap.innerHTML = `<button type="button" class="k-popup-close" aria-label="닫기">×</button>${innerHtml}`;
+      wrap.addEventListener('click', (e) => e.stopPropagation());
+      wrap.addEventListener('mousedown', (e) => e.stopPropagation());
+      wrap.querySelector('.k-popup-close').onclick = () => {
+        closePopup(true);
+        if (onClose) onClose();
+      };
+      activePopup = new kakao.maps.CustomOverlay({
+        map,
+        position: new kakao.maps.LatLng(lat, lng),
+        content: wrap,
+        xAnchor: 0.5,
+        yAnchor: 1.14,
+        zIndex: 60,
+        clickable: true,
+      });
+    }
+
+    const distKm = (a, b) => {
+      const R = 6371, r = (d) => (d * Math.PI) / 180;
+      const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+      const x = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    };
+
+    function getFarmProgress(f) {
+      if (f.kind === 'dsnf') {
+        const doneFlag = !!(f.visited || f.checked);
+        return { target: 1, done: doneFlag ? 1 : 0, isDone: doneFlag };
+      }
+      if (f.kind !== 'cow' && f.pigGroups) {
+        const target = f.pigGroups.reduce((s, g) => s + g.target, 0);
+        const done = f.pigGroups.reduce((s, g) => s + g.done, 0);
+        return { target, done, isDone: !!f.visited || (target > 0 && done >= target) };
+      }
+      const list = f.cattle || [];
+      const target = list.filter((c) => c.target).length;
+      const done = list.filter((c) => c.target && c.checked).length;
+      return { target, done, isDone: !!f.visited || (target > 0 && done >= target) };
+    }
+    function speciesLabel(kind) { return kind === 'pig' ? '돼지' : kind === 'chicken' ? '닭' : kind === 'dsnf' ? '소독소' : '소'; }
+    function speciesIconSvg(kind, color = 'currentColor') {
+      if (kind === 'pig') {
+        // Minimalist flat pig head icon
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 10L3.5 5.5 8 7.2"/>
+          <path d="M19 10l1.5-4.5-4.5 1.7"/>
+          <circle cx="12" cy="13" r="7"/>
+          <ellipse cx="12" cy="14.6" rx="3.4" ry="2.2"/>
+          <circle cx="10.8" cy="14.6" r="0.6" fill="${color}" stroke="none"/>
+          <circle cx="13.2" cy="14.6" r="0.6" fill="${color}" stroke="none"/>
+          <circle cx="9.3" cy="10.8" r="0.7" fill="${color}" stroke="none"/>
+          <circle cx="14.7" cy="10.8" r="0.7" fill="${color}" stroke="none"/>
+        </svg>`;
+      }
+      if (kind === 'chicken') {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 6c0-1.5 1-2.5 2-2.5s1.8 1 2 2.5"/>
+          <circle cx="12" cy="12.5" r="6"/>
+          <path d="M18 11.5l3 1-3 1"/>
+          <circle cx="14" cy="11" r="0.7" fill="${color}" stroke="none"/>
+        </svg>`;
+      }
+      if (kind === 'home') {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+          <path d="M9.5 21v-6h5v6"/>
+        </svg>`;
+      }
+      if (kind === 'dsnf') {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>`;
+      }
+      // Minimalist flat cow head icon (horns + ears + rounded snout)
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.5 8.5C4.5 7.5 3.5 5.8 4 4c1.3.4 2.4 1.1 3.3 2"/>
+        <path d="M17.5 8.5c2-1 3-2.7 2.5-4.5-1.3.4-2.4 1.1-3.3 2"/>
+        <path d="M6 10.5l-2.5 1.2 1.8 2"/>
+        <path d="M18 10.5l2.5 1.2-1.8 2"/>
+        <rect x="6" y="7" width="12" height="12.5" rx="5.5"/>
+        <rect x="7.5" y="13.2" width="9" height="5.5" rx="2.75"/>
+        <circle cx="10.2" cy="16" r="0.65" fill="${color}" stroke="none"/>
+        <circle cx="13.8" cy="16" r="0.65" fill="${color}" stroke="none"/>
+        <circle cx="9.5" cy="10.6" r="0.7" fill="${color}" stroke="none"/>
+        <circle cx="14.5" cy="10.6" r="0.7" fill="${color}" stroke="none"/>
+      </svg>`;
+    }
+
+    // 출발 전 / 사무실 복귀 전 자동 경유 거점소독시설 계산
+    function getAutoDisinfectionStops(ordered) {
+      if (!ordered.length || !dsnfItems.length) return { startDsnf: null, endDsnf: null };
+      // 출발지(구항길 380) -> 소독소 -> 첫 농가 경유 비용이 최소인 소독소
+      const first = ordered[0];
+      let startDsnf = null, bestStart = Infinity;
+      for (const d of dsnfItems) {
+        const lat = Number(d.lat), lng = Number(d.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const cost = distKm(MY_POS, { lat, lng }) + distKm({ lat, lng }, first) * 0.4;
+        if (cost < bestStart) { bestStart = cost; startDsnf = d; }
+      }
+      // 마지막 농가 -> 소독소 -> 사무실(START_DEFAULT) 경유 거리가 최소인 소독소
+      const last = ordered[ordered.length - 1];
+      let endDsnf = null, bestEnd = Infinity;
+      for (const d of dsnfItems) {
+        const lat = Number(d.lat), lng = Number(d.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const cost = distKm(last, { lat, lng }) + distKm({ lat, lng }, START_DEFAULT);
+        if (cost < bestEnd) { bestEnd = cost; endDsnf = d; }
+      }
+      return { startDsnf, endDsnf };
+    }
+
+    function getOrdered(targetDate = activeDate) {
+      const w = { low: 0, medium: 1, high: 2 };
+      const pool = FARMS.filter((f) => f.date === targetDate);
+      const manual = customOrderByDate[targetDate];
+      if (Array.isArray(manual) && manual.length > 0) {
+        const orderMap = new Map(manual.map((id, idx) => [id, idx]));
+        return [...pool].sort((a, b) => {
+          const ia = orderMap.has(a.id) ? orderMap.get(a.id) : 9999;
+          const ib = orderMap.has(b.id) ? orderMap.get(b.id) : 9999;
+          return ia - ib;
+        });
+      }
+      const out = [];
+      let cur = MY_POS;
+      while (pool.length) {
+        let bi = 0, bs = Infinity;
+        pool.forEach((f, i) => {
+          const d = distKm(cur, f);
+          const s = mode === 'biosecurity' ? w[f.risk] * 100 + d : d;
+          if (s < bs) { bs = s; bi = i; }
+        });
+        const nxt = pool.splice(bi, 1)[0];
+        out.push(nxt);
+        cur = nxt;
+      }
+      return out;
+    }
+
+    function fitRouteBounds(ordered) {
+      if (!map || !window.kakao) return;
+      const list = (ordered || []).filter((f) => !getFarmProgress(f).isDone);
+      if (!list.length) {
+        map.setCenter(new kakao.maps.LatLng(MY_POS.lat, MY_POS.lng));
+        map.setLevel(6, { animate: true });
+        return;
+      }
+      const bounds = new kakao.maps.LatLngBounds();
+      bounds.extend(new kakao.maps.LatLng(MY_POS.lat, MY_POS.lng));
+      list.forEach((f) => bounds.extend(new kakao.maps.LatLng(f.lat, f.lng)));
+      const { startDsnf, endDsnf } = getAutoDisinfectionStops(list);
+      if (startDsnf) bounds.extend(new kakao.maps.LatLng(Number(startDsnf.lat), Number(startDsnf.lng)));
+      if (endDsnf) bounds.extend(new kakao.maps.LatLng(Number(endDsnf.lat), Number(endDsnf.lng)));
+      const isWide = window.innerWidth >= 900;
+      map.setBounds(bounds, 88, isWide ? 404 : 36, isWide ? 64 : Math.round(window.innerHeight * 0.48), 64);
+    }
+
+    let focusTimer = null;
+    function focusPoint(lat, lng, targetLevel = 4) {
+      if (!map || !window.kakao) return;
+      if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
+      const target = new kakao.maps.LatLng(lat, lng);
+      const mapNode = map.getNode?.();
+      const mapW = mapNode?.clientWidth || window.innerWidth;
+      const mapH = mapNode?.clientHeight || window.innerHeight;
+      const isWide = mapW >= 900;
+      const railW = isWide ? (document.querySelector('.rail')?.getBoundingClientRect().width || 348) + 20 : 0;
+      const bottomH = !isWide ? Math.round(mapH * 0.44) : 0;
+      const nextLevel = Math.min(map.getLevel(), targetLevel);
+      const panWithOffset = () => {
+        const proj = map.getProjection();
+        const pt = proj.containerPointFromCoords(target);
+        const shifted = new kakao.maps.Point(pt.x + railW / 2, pt.y + bottomH / 2 - 24);
+        map.panTo(proj.coordsFromContainerPoint(shifted));
+      };
+      if (map.getLevel() !== nextLevel) {
+        map.setLevel(nextLevel, { anchor: target, animate: { duration: 260 } });
+        focusTimer = setTimeout(panWithOffset, 280);
+      } else {
+        panWithOffset();
+      }
+    }
+
+    function fitLegBounds(segIdx, fallbackLat, fallbackLng) {
+      if (!map || !window.kakao) return;
+      if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
+      const totalSegs = currentWaypoints.length - 1;
+      const idx = (segIdx >= 0 && segIdx < totalSegs) ? segIdx : (segIdx === totalSegs && totalSegs > 0 ? totalSegs - 1 : -1);
+      const a = currentWaypoints[idx];
+      const b = currentWaypoints[idx + 1];
+      if (!a || !b) {
+        if (fallbackLat != null && fallbackLng != null) focusPoint(fallbackLat, fallbackLng, 4);
+        return;
+      }
+      const bounds = new kakao.maps.LatLngBounds();
+      const seg = lastRouteSegments?.[idx];
+      if (Array.isArray(seg?.coords) && seg.coords.length >= 2) {
+        seg.coords.forEach(([lat, lng]) => bounds.extend(new kakao.maps.LatLng(lat, lng)));
+      }
+      bounds.extend(new kakao.maps.LatLng(a.lat, a.lng));
+      bounds.extend(new kakao.maps.LatLng(b.lat, b.lng));
+      const mapNode = map.getNode?.();
+      const mapW = mapNode?.clientWidth || window.innerWidth;
+      const mapH = mapNode?.clientHeight || window.innerHeight;
+      const isWide = mapW >= 900;
+      const padRight = isWide ? (document.querySelector('.rail')?.getBoundingClientRect().width || 348) + 64 : 52;
+      const padBottom = isWide ? 84 : Math.round(mapH * 0.48) + 28;
+      map.setBounds(bounds, 180, padRight, padBottom, 84);
+    }
+
+    function updateMyLocation(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) toast('위치 서비스를 지원하지 않는 브라우저입니다');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          MY_POS.lat = pos.coords.latitude;
+          MY_POS.lng = pos.coords.longitude;
+          MY_POS.label = '출발 (현재 GPS 위치)';
+          delete customOrderByDate[activeDate];
+          render();
+          if (currentView === 'route') fitRouteBounds(getOrdered());
+          if (!silent) toast('현재 위치 기준으로 최단거리를 재계산했습니다');
+        },
+        () => {
+          if (!silent) toast('위치 권한이 거부되어 기본 출발지(구항길 380)를 사용합니다');
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function initMap(onReady) {
+      if (!window.kakao || !window.kakao.maps) {
+        document.getElementById('field-map').innerHTML =
+          '<div style="display:flex;height:100%;align-items:center;justify-content:center;text-align:center;color:var(--g600);font-size:14px;padding:24px;">카카오맵 SDK를 불러오지 못했습니다.<br/>Kakao Developers Web 도메인 등록을 확인해 주세요.</div>';
+        return;
+      }
+      kakao.maps.load(() => {
+        map = new kakao.maps.Map(document.getElementById('field-map'), {
+          center: new kakao.maps.LatLng(START_DEFAULT.lat, START_DEFAULT.lng),
+          level: 7,
+        });
+        kakao.maps.event.addListener(map, 'click', () => {
+        if (Date.now() - lastLineClickAt < 150) return;
+        closePopup(true);
+      });
+        window.addEventListener('resize', () => { if (map) map.relayout(); });
+        if (onReady) onReady();
+      });
+    }
+
+    function formatDateTitle(ds) {
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      const d = new Date(ds + 'T00:00:00');
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 (${dows[d.getDay()]})`;
+    }
+
+    function render() {
+      const ordered = getOrdered();
+      const { startDsnf, endDsnf } = getAutoDisinfectionStops(ordered);
+      let dist = 0, total = 0, done = 0, prev = MY_POS;
+      if (startDsnf) {
+        dist += distKm(prev, { lat: Number(startDsnf.lat), lng: Number(startDsnf.lng) });
+        prev = { lat: Number(startDsnf.lat), lng: Number(startDsnf.lng) };
+      }
+      ordered.forEach((f) => {
+        dist += distKm(prev, f); prev = f;
+        const p = getFarmProgress(f);
+        if (f.kind !== 'dsnf') { total += p.target; done += p.done; }
+      });
+      if (endDsnf && ordered.length) {
+        dist += distKm(prev, { lat: Number(endDsnf.lat), lng: Number(endDsnf.lng) });
+        dist += distKm({ lat: Number(endDsnf.lat), lng: Number(endDsnf.lng) }, START_DEFAULT);
+      }
+      document.getElementById('rail-title').textContent = currentView === 'route'
+        ? formatDateTitle(activeDate)
+        : (currentView === 'cal' ? '일정 캘린더' : (FARMS.find((x) => x.id === selectedId)?.kind === 'pig' ? '돼지 채혈' : FARMS.find((x) => x.id === selectedId)?.kind === 'dsnf' ? '거점소독시설' : '축산물이력제'));
+      document.getElementById('rail-sub').textContent = currentView === 'route' ? `${ordered.length}` : '';
+      const isManual = Array.isArray(customOrderByDate[activeDate]) && customOrderByDate[activeDate].length > 0;
+      document.getElementById('meta-text').textContent = `${dist.toFixed(1)} km · ${done} / ${total}두${isManual ? ' · 수동' : ''}`;
+      renderMap(ordered);
+      renderRoute(ordered);
+      renderCal();
+      renderDetail();
+    }
+
+    function farmNotes(f) {
+      const base = [f.memo];
+      if (f.kind === 'cow') {
+        base.push(`진입로: 1톤 방역차량 진입 가능 · 소독시설 확인 완료`);
+        base.push(`보정/안전: ${f.chute} 사용, 채혈 전 축주 입회 권장`);
+      } else if (f.kind === 'pig') {
+        base.push(`방역: 2중 울타리 및 차량 소독아치 통과 필수`);
+        base.push(`출입: 외부인 돈사 내부 출입 시 방역복·장화 2중 교체`);
+      } else {
+        base.push(`방역: 가금사 진입 전 전실 소독 및 전용 장화 착용`);
+      }
+      return base;
+    }
+
+    function openFarmInfoModal(id) {
+      const f = FARMS.find((x) => x.id === id) || FARM_DB.find((x) => x.id === id);
+      if (!f) return;
+      const sop = SOP[f.sopKey];
+      document.getElementById('fi-title').textContent = `${f.name} · 농가정보`;
+      document.getElementById('fi-body').innerHTML = `
+        <div class="block" style="padding:12px 16px;">
+          <div class="info-row"><span>농가번호</span><strong>${f.farmNo}</strong></div>
+          <div class="info-row"><span>축주명</span><strong>${f.owner}</strong></div>
+          <div class="info-row"><span>전화번호</span><strong>${f.phone}</strong></div>
+          <div class="info-row"><span>주소</span><strong>${f.addr}</strong></div>
+          <div class="info-row"><span>축종 · 사육규모</span><strong>${f.species} ${f.totalHeads.toLocaleString()}두</strong></div>
+          <div class="info-row"><span>${f.kind === 'cow' ? '보정 시설' : '사육 형태'}</span><strong>${f.chute}</strong></div>
+          <div class="info-row"><span>예정 검사</span><strong>${sop.title}</strong></div>
+        </div>
+        <div class="block subtle" style="padding:14px 16px;">
+          <div class="block-label" style="margin-bottom:6px;">농가 특이사항</div>
+          <ul class="sop-list" style="margin-top:0;">
+            ${farmNotes(f).map((n) => `<li>${n}</li>`).join('')}
+          </ul>
+          <button type="button" class="act-btn" style="margin-top:10px;" onclick="toast('현장 사진 추가 기능 (시안)')">현장 사진 추가</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-full btn-kakao" style="margin-top:8px;" onclick="window._naviFarm(${f.id})">카카오내비 길찾기</button>
+          <button type="button" class="btn-full" style="margin-top:8px;" onclick="document.getElementById('modal-farm-info').classList.remove('open'); window._openFarm(${f.id});">${f.kind === 'cow' ? '이력제 보기' : '채혈 열기'}</button>
+        </div>
+      `;
+      document.getElementById('modal-farm-info').classList.add('open');
+    }
+    window._infoFarm = (id) => openFarmInfoModal(id);
+
+    function buildFarmPopupHtml(f, orderLabel, farmIdx = -1, ordered = [], hasDsnf = false) {
+      const nextLeg = farmIdx >= 0 ? getNextLegInfo(farmIdx, ordered, hasDsnf) : null;
+      return `
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <strong style="font-size:14.5px; color:var(--g900);">${orderLabel}${f.name}</strong>
+            <span class="sp-tag ${f.kind}">${speciesLabel(f.kind)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--g600); margin-bottom:2px;">농가번호 ${f.farmNo} · ${f.owner} (${f.phone})</div>
+          <div style="font-size:12px; color:var(--g500); margin-bottom:8px;">${f.addr}</div>
+          ${nextLeg ? `
+            <div class="next-leg-box" style="background:${nextLeg.color}18; color:${nextLeg.color};">
+              <span>다음 → ${nextLeg.nextName}</span>
+              <span>${nextLeg.straightKm}km · 약 ${nextLeg.durStr}</span>
+            </div>` : ''}
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="act-btn btn-kakao" style="flex:1.1; height:34px; padding:0 8px;" onclick="window._naviFarm(${f.id})">카카오내비</button>
+            <button type="button" class="act-btn" style="flex:0.95; height:34px; padding:0 8px;" onclick="window._infoFarm(${f.id})">농가정보</button>
+            <button type="button" class="act-btn primary" style="flex:0.85; height:34px; padding:0 8px; margin-left:0;" onclick="window._openFarm(${f.id})">${f.kind === 'cow' ? '이력제' : '채혈'}</button>
+          </div>
+        </div>
+      `;
+    }
+    window._naviFarm = (id) => { const f = FARMS.find((x) => x.id === id); if (f) openKakaoNavi(f); };
+    window._openFarm = (id) => openFarmDetail(id);
+
+    function formatDuration(sec) {
+      const mins = Math.max(1, Math.round(sec / 60));
+      if (mins < 60) return `${mins}분`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}시간 ${m}분` : `${h}시간`;
+    }
+
+    const LEG_COLORS = ['#3182f6', '#7c5cff', '#f57800', '#e42939', '#00a896', '#d63384', '#2563eb', '#ca8a04', '#0891b2', '#9333ea'];
+    let lastRouteSegments = [];
+    let straightLegLines = [];
+    let currentWaypoints = [];
+    let currentHasDsnf = false;
+    let activeHighlightIdx = -1;
+    let naviActive = false;
+    let naviStepIdx = 0; // active segment index (0 .. totalSegs-1)
+    let gpsWatchId = null;
+    let gpsLiveOverlay = null;
+
+    function legColorFor(segIdx, totalSegs, hasDsnf) {
+      if (hasDsnf && (segIdx === 0 || segIdx >= totalSegs - 2)) return '#03b26c';
+      const farmIdx = hasDsnf ? segIdx - 1 : segIdx;
+      return LEG_COLORS[Math.max(0, farmIdx) % LEG_COLORS.length];
+    }
+
+    function syncRailSelection({ farmId = null, dsnfKey = null, scroll = true } = {}) {
+      const rail = document.getElementById('view-route');
+      if (!rail) return;
+      let target = null;
+      rail.querySelectorAll('.stop-row').forEach((r) => {
+        const matchFarm = farmId !== null && Number(r.dataset.id) === Number(farmId);
+        const matchDsnf = dsnfKey !== null && r.dataset.dsnfKey === dsnfKey;
+        const isMatch = matchFarm || matchDsnf;
+        r.classList.toggle('expanded', isMatch);
+        if (isMatch) target = r;
+      });
+      if (target && scroll) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function refreshRailNextLegs() {
+      const rail = document.getElementById('view-route');
+      if (!rail) return;
+      const ordered = getOrdered();
+      const activeFarms = ordered.filter((f) => !getFarmProgress(f).isDone);
+      const { startDsnf } = getAutoDisinfectionStops(activeFarms);
+      const hasDsnf = !!(startDsnf && activeFarms.length);
+      rail.querySelectorAll('.stop-next-leg[data-farm-id]').forEach((node) => {
+        const fid = Number(node.dataset.farmId);
+        const activeIdx = activeFarms.findIndex((f) => f.id === fid);
+        const nl = activeIdx >= 0 ? getNextLegInfo(activeIdx, activeFarms, hasDsnf, ordered) : null;
+        if (nl) {
+          node.style.display = '';
+          node.style.color = nl.color;
+          node.textContent = `다음 → ${nl.nextName} (${nl.straightKm}km · 약 ${nl.durStr})`;
+        } else {
+          node.style.display = 'none';
+          node.textContent = '';
+        }
+      });
+    }
+
+    let lastLineClickAt = 0;
+    function selectRouteLeg(segIdx, { scroll = true } = {}) {
+      lastLineClickAt = Date.now();
+      const totalSegs = currentWaypoints.length - 1;
+      if (segIdx < 0 || segIdx >= totalSegs) return;
+      drawStraightRoute(currentWaypoints, currentHasDsnf, segIdx);
+      const ordered = getOrdered();
+      const activeFarms = ordered.filter((f) => !getFarmProgress(f).isDone);
+      const hasDsnf = currentHasDsnf;
+      const firstFarmLeg = hasDsnf ? 2 : 1;
+      const activeIdx = segIdx - firstFarmLeg;
+      if (activeIdx >= 0 && activeIdx < activeFarms.length) {
+        const f = activeFarms[activeIdx];
+        const origIdx = ordered.findIndex((x) => x.id === f.id);
+        openPopup(f.lat, f.lng, buildFarmPopupHtml(f, `${origIdx + 1}. `, activeIdx, activeFarms, hasDsnf));
+        syncRailSelection({ farmId: f.id, scroll });
+        fitLegBounds(segIdx, f.lat, f.lng);
+      } else {
+        closePopup(false);
+        const dsnfKey = hasDsnf && segIdx === 1 ? 'start' : (hasDsnf && segIdx === totalSegs - 1 ? 'end' : null);
+        syncRailSelection({ dsnfKey, scroll });
+        const a = currentWaypoints[segIdx];
+        fitLegBounds(segIdx, a?.lat, a?.lng);
+      }
+    }
+
+    function drawStraightRoute(waypoints, hasDsnf, highlightIdx = -1) {
+      if (!map || !window.kakao) return;
+      clearOverlays(roadOverlays);
+      straightLegLines = [];
+      currentWaypoints = waypoints || [];
+      currentHasDsnf = hasDsnf;
+      activeHighlightIdx = highlightIdx;
+      if (currentWaypoints.length < 2) return;
+      const totalSegs = currentWaypoints.length - 1;
+      for (let i = 0; i < totalSegs; i++) {
+        const a = currentWaypoints[i], b = currentWaypoints[i + 1];
+        const isDsnfLeg = hasDsnf && (i === 0 || i >= totalSegs - 2);
+        const color = legColorFor(i, totalSegs, hasDsnf);
+        const isHi = highlightIdx === i;
+        const dimmed = highlightIdx >= 0 && !isHi;
+        const seg = lastRouteSegments?.[i];
+        const hasRoadCoords = Array.isArray(seg?.coords) && seg.coords.length >= 2;
+        if (!hasRoadCoords) continue;
+        const path = seg.coords.map(([lat, lng]) => new kakao.maps.LatLng(lat, lng));
+        const casing = new kakao.maps.Polyline({
+          map, path,
+          strokeWeight: isHi ? 15 : 11.5,
+          strokeColor: '#ffffff',
+          strokeOpacity: dimmed ? 0.35 : 0.95,
+          zIndex: isHi ? 8 : 2,
+        });
+        const line = new kakao.maps.Polyline({
+          map, path,
+          strokeWeight: isHi ? 9.5 : 7,
+          strokeColor: color,
+          strokeStyle: isDsnfLeg ? 'shortdash' : 'solid',
+          strokeOpacity: dimmed ? 0.3 : 1,
+          zIndex: isHi ? 9 : 3,
+        });
+        const hitLine = new kakao.maps.Polyline({
+          map, path,
+          strokeWeight: 24,
+          strokeColor: '#000000',
+          strokeOpacity: 0.001,
+          zIndex: isHi ? 12 : 6,
+        });
+        const segIndex = i;
+        kakao.maps.event.addListener(hitLine, 'click', () => selectRouteLeg(segIndex));
+        kakao.maps.event.addListener(line, 'click', () => selectRouteLeg(segIndex));
+        roadOverlays.push(casing, line, hitLine);
+        straightLegLines.push(line);
+
+        if (isHi) {
+          const midPt = hasRoadCoords
+            ? seg.coords[Math.floor(seg.coords.length / 2)]
+            : [(a.lat + b.lat) / 2, (a.lng + b.lng) / 2];
+          const text = seg
+            ? `${formatDuration(seg.durationS)} · ${(seg.distanceM / 1000).toFixed(1)}km`
+            : `약 ${formatDuration(Math.round((distKm(a, b) / 38) * 3600))}`;
+          const pillEl = document.createElement('div');
+          pillEl.className = 'leg-pill';
+          pillEl.style.cssText = `border:2px solid ${color}; font-size:12px; padding:4px 10px; box-shadow:0 4px 14px rgba(0,12,30,0.22);`;
+          pillEl.innerHTML = `<i style="background:${color}; width:7px; height:7px;"></i>${text}`;
+          pillEl.onclick = (e) => e.stopPropagation();
+          const pillOv = new kakao.maps.CustomOverlay({
+            map,
+            position: new kakao.maps.LatLng(midPt[0], midPt[1]),
+            content: pillEl,
+            xAnchor: 0.5,
+            yAnchor: 0.5,
+            zIndex: 35,
+          });
+          roadOverlays.push(pillOv);
+        }
+      }
+    }
+
+    function getNextLegInfo(farmIdx, ordered, hasDsnf, allOrdered) {
+      const from = ordered[farmIdx];
+      if (!from) return null;
+      const { endDsnf } = getAutoDisinfectionStops(ordered);
+      let nextName = '', toPt = null, segIdx = hasDsnf ? farmIdx + 2 : farmIdx + 1;
+      if (farmIdx < ordered.length - 1) {
+        const nxt = ordered[farmIdx + 1];
+        const fullList = allOrdered || getOrdered();
+        const nxtNum = fullList.findIndex((x) => x.id === nxt.id);
+        nextName = `${(nxtNum >= 0 ? nxtNum : farmIdx + 1) + 1}. ${nxt.name}`;
+        toPt = { lat: nxt.lat, lng: nxt.lng };
+      } else if (endDsnf) {
+        nextName = `복귀 · ${endDsnf.name}`;
+        toPt = { lat: Number(endDsnf.lat), lng: Number(endDsnf.lng) };
+      } else {
+        return null;
+      }
+      const straightKm = distKm(from, toPt);
+      const seg = lastRouteSegments?.[segIdx];
+      // 내비 실제 주행거리/소요시간 우선, 로딩 중일 때만 직선 추정
+      const durS = seg ? seg.durationS : Math.round((straightKm / 38) * 3600);
+      const driveKm = seg ? (seg.distanceM / 1000).toFixed(1) : straightKm.toFixed(1);
+      const totalSegs = hasDsnf ? ordered.length + 3 : ordered.length;
+      const color = legColorFor(segIdx, totalSegs, hasDsnf);
+      return { nextName, straightKm: driveKm, durStr: formatDuration(durS), segIdx, color };
+    }
+
+    async function fetchTotalRoadEta(waypoints, hasDsnf) {
+      const seq = ++routeReqSeq;
+      const etaBox = document.getElementById('eta-float');
+      const etaTime = document.getElementById('eta-time');
+      const etaDist = document.getElementById('eta-dist');
+      const etaSrc = document.getElementById('eta-src');
+      if (!waypoints || waypoints.length < 2) {
+        if (etaBox) etaBox.classList.add('hidden');
+        return;
+      }
+      if (etaBox) etaBox.classList.remove('hidden');
+      lastRouteSegments = [];
+      // 실제 도로 경로 수신 전에는 직선거리 추정치를 숨김
+      if (etaTime) etaTime.textContent = '경로 계산 중';
+      if (etaDist) etaDist.textContent = '';
+      if (etaSrc) { etaSrc.textContent = '계산중'; etaSrc.classList.remove('kakao'); }
+
+      try {
+        const base = location.protocol === 'file:' ? 'https://aegisfarm-kr.ygu222.workers.dev' : '';
+        const res = await fetch(`${base}/api/route`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ points: waypoints }),
+        });
+        const data = await res.json();
+        if (seq !== routeReqSeq || !res.ok) return;
+        lastRouteSegments = Array.isArray(data.segments) ? data.segments : [];
+        // 실제 도로 좌표 수신 즉시 지도 선을 도로 곡선으로 갱신
+        drawStraightRoute(currentWaypoints, currentHasDsnf, naviActive ? naviStepIdx : activeHighlightIdx);
+        refreshRailNextLegs();
+        if (naviActive) updateNaviHud(false);
+        const km = (data.distanceM / 1000).toFixed(1);
+        const durStr = formatDuration(data.durationS);
+        if (etaTime) etaTime.textContent = `총 ${durStr}`;
+        if (etaDist) etaDist.textContent = `${km} km`;
+        if (etaSrc) {
+          etaSrc.textContent = data.provider === 'kakao' ? '카카오내비' : '실제 도로';
+          etaSrc.classList.toggle('kakao', data.provider === 'kakao');
+        }
+        const ordered = getOrdered();
+        let total = 0, done = 0;
+        ordered.forEach((f) => { if (f.kind !== 'dsnf') { const p = getFarmProgress(f); total += p.target; done += p.done; } });
+        const isManual = Array.isArray(customOrderByDate[activeDate]) && customOrderByDate[activeDate].length > 0;
+        const meta = document.getElementById('meta-text');
+        if (meta) meta.textContent = `${km} km · ${durStr} · ${done}/${total}두${isManual ? ' · 수동' : ''}`;
+      } catch {
+        if (etaSrc) etaSrc.textContent = '직선';
+      }
+    }
+
+    function renderMap(ordered) {
+      if (!map || !window.kakao) return;
+      clearOverlays(pinOverlays);
+      clearOverlays(roadOverlays);
+      closePopup(false);
+      hideTip();
+      pinMap.clear();
+      renderDisinfection(ordered);
+
+      // 상세(농가 선택) 화면에서는 좌측 지도에 해당 농가 1개만 표시
+      if (currentView === 'detail') {
+        const f = ordered.find((x) => x.id === selectedId) || FARMS.find((x) => x.id === selectedId) || ordered[0];
+        if (!f) return;
+        const idx = ordered.findIndex((x) => x.id === f.id);
+        const { isDone } = getFarmProgress(f);
+        const cls = isDone ? 'done' : f.kind === 'pig' ? 'high' : '';
+        const pinEl = document.createElement('div');
+        pinEl.className = `pin ${cls}`;
+        pinEl.style.cssText = 'height:34px;padding:0 11px 0 9px;font-size:13px;';
+        pinEl.innerHTML = `${speciesIconSvg(f.kind, '#fff')}<span>${isDone ? '✓' : (idx >= 0 ? idx + 1 : '')}</span>`;
+        const ov = new kakao.maps.CustomOverlay({
+          map, position: new kakao.maps.LatLng(f.lat, f.lng),
+          content: pinEl, xAnchor: 0.5, yAnchor: 0.5, zIndex: 20, clickable: true,
+        });
+        pinOverlays.push(ov);
+        openPopup(f.lat, f.lng, buildFarmPopupHtml(f, idx >= 0 ? `${idx + 1}. ` : ''));
+        focusPoint(f.lat, f.lng, 4);
+        document.getElementById('eta-float')?.classList.add('hidden');
+        return;
+      }
+
+      // 출발지 핀 (구항길 380 / 현재 위치)
+      const startEl = document.createElement('div');
+      startEl.className = 'pin-start';
+      startEl.innerHTML = speciesIconSvg('home', '#fff');
+      startEl.setAttribute('aria-label', MY_POS.label || '출발지');
+      startEl.onmouseenter = () => showTip(MY_POS.lat, MY_POS.lng, MY_POS.label, 1.8);
+      startEl.onmouseleave = hideTip;
+      startEl.onclick = (e) => {
+        e.stopPropagation();
+        if (currentWaypoints.length >= 2) {
+          selectRouteLeg(0);
+        } else {
+          closePopup(true);
+          focusPoint(MY_POS.lat, MY_POS.lng, 4);
+        }
+      };
+      pinOverlays.push(new kakao.maps.CustomOverlay({
+        map, position: new kakao.maps.LatLng(MY_POS.lat, MY_POS.lng),
+        content: startEl, xAnchor: 0.5, yAnchor: 0.5, zIndex: 18, clickable: true,
+      }));
+
+      const activeFarms = ordered.filter((f) => !getFarmProgress(f).isDone);
+      const { startDsnf, endDsnf } = getAutoDisinfectionStops(activeFarms);
+
+      const fullWaypoints = [{ lat: MY_POS.lat, lng: MY_POS.lng, name: '출발' }];
+      if (startDsnf && activeFarms.length) fullWaypoints.push({ lat: Number(startDsnf.lat), lng: Number(startDsnf.lng), name: startDsnf.name });
+      activeFarms.forEach((f) => fullWaypoints.push({ lat: f.lat, lng: f.lng, name: f.name }));
+      if (endDsnf && activeFarms.length) {
+        fullWaypoints.push({ lat: Number(endDsnf.lat), lng: Number(endDsnf.lng), name: endDsnf.name });
+        fullWaypoints.push({ lat: START_DEFAULT.lat, lng: START_DEFAULT.lng, name: '사무실' });
+      }
+      const hasDsnf = !!(startDsnf && activeFarms.length);
+      lastRouteSegments = [];
+      drawStraightRoute(fullWaypoints, hasDsnf, -1);
+      fetchTotalRoadEta(fullWaypoints, hasDsnf);
+
+      activeFarms.forEach((f, activeIdx) => {
+        const origIdx = ordered.findIndex((x) => x.id === f.id);
+        const cls = f.kind === 'pig' ? 'high' : '';
+        const sop = SOP[f.sopKey] || { title: '거점소독 경유' };
+        const tipText = `${origIdx + 1}. ${f.name} · ${sop.title}`;
+        const pinEl = document.createElement('div');
+        pinEl.className = `pin ${cls}`;
+        pinEl.innerHTML = `${speciesIconSvg(f.kind, '#fff')}<span>${origIdx + 1}</span>`;
+        pinEl.onmouseenter = () => showTip(f.lat, f.lng, tipText, 1.8);
+        pinEl.onmouseleave = hideTip;
+        pinEl.onclick = (e) => {
+          e.stopPropagation();
+          const nextSegIdx = hasDsnf ? activeIdx + 2 : activeIdx + 1;
+          if (nextSegIdx < currentWaypoints.length - 1) {
+            selectRouteLeg(nextSegIdx);
+          } else {
+            lastLineClickAt = Date.now();
+            drawStraightRoute(currentWaypoints, currentHasDsnf, Math.max(-1, currentWaypoints.length - 2));
+            openPopup(f.lat, f.lng, buildFarmPopupHtml(f, `${origIdx + 1}. `, activeIdx, activeFarms, hasDsnf));
+            syncRailSelection({ farmId: f.id });
+            fitLegBounds(nextSegIdx, f.lat, f.lng);
+          }
+        };
+        const ov = new kakao.maps.CustomOverlay({
+          map, position: new kakao.maps.LatLng(f.lat, f.lng),
+          content: pinEl, xAnchor: 0.5, yAnchor: 0.5, zIndex: 20, clickable: true,
+        });
+        pinOverlays.push(ov);
+        pinMap.set(f.id, {
+          openTooltip: () => showTip(f.lat, f.lng, tipText, 1.8),
+          closeTooltip: hideTip,
+        });
+      });
+    }
+
+    function openFarmDetail(id) {
+      selectedId = id;
+      tagQuery = '';
+      showAllCattle = false;
+      setView('detail');
+      render();
+    }
+
+    function renderDsnfStopRow(tagLabel, d, idxKey) {
+      if (!d) return '';
+      return `
+        <div class="stop-row" style="background:var(--green50); margin-bottom:4px;" data-dsnf-key="${idxKey}">
+          <div class="stop-main">
+            <div class="stop-left">
+              <span class="stop-num done" style="background:#03b26c;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span class="stop-name" style="color:var(--g900); font-size:14px;">${d.name}</span>
+              <span class="sp-tag chicken">${tagLabel}</span>
+            </div>
+          </div>
+          <div class="stop-detail">
+            <div class="stop-addr">${d.addr} · ${d.hours || '시간 확인'}</div>
+            <div class="stop-actions">
+              <button class="act-btn btn-kakao a-dsnf-navi" data-name="${d.name}" data-lat="${d.lat}" data-lng="${d.lng}" type="button">카카오내비</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderRoute(ordered) {
+      const el = document.getElementById('view-route');
+      if (ordered.length === 0) {
+        el.innerHTML = '<div style="padding:48px 16px; text-align:center; font-size:14px; color:var(--g500); line-height:1.6;">등록된 농가가 없어요.<br/>상단 <strong style="color:var(--g800);">+</strong> 버튼으로 농가를 추가해 보세요.</div>';
+        return;
+      }
+      const activeFarms = ordered.filter((f) => !getFarmProgress(f).isDone);
+      const { startDsnf, endDsnf } = getAutoDisinfectionStops(activeFarms);
+      const hasDsnf = !!(startDsnf && activeFarms.length);
+      const startLegHtml = hasDsnf ? '<div class="leg-inline" data-leg-idx="0" data-suffix=" (사무실 출발)"></div>' : '';
+      const startRow = hasDsnf ? renderDsnfStopRow('출발 소독', startDsnf, 'start') : '';
+      const endRow = hasDsnf ? renderDsnfStopRow('복귀 소독', endDsnf, 'end') : '';
+      const returnLegIdx = hasDsnf ? activeFarms.length + 2 : activeFarms.length;
+      const returnLegHtml = hasDsnf ? `<div class="leg-inline" data-leg-idx="${returnLegIdx}" data-suffix=" · 사무실 복귀"></div>` : '';
+      el.innerHTML = `<div class="stop-list">${startLegHtml}${startRow}<div id="sortable-stops">${ordered.map((f, i) => {
+        const { target, done, isDone } = getFarmProgress(f);
+        const sop = SOP[f.sopKey] || { title: '거점소독 경유' };
+        const numCls = isDone || f.kind === 'dsnf' ? 'done' : f.kind === 'pig' ? 'high' : '';
+        const incomingLegIdx = hasDsnf ? i + 1 : i;
+        return `
+        <div class="stop-row ${isDone ? 'done' : ''}" data-id="${f.id}">
+          <div class="leg-inline" data-leg-idx="${incomingLegIdx}" style="padding-left:22px; margin:-4px 0 4px;"></div>
+          <div class="stop-main">
+            <div class="stop-left">
+              <span class="drag-grip" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.2"/><circle cx="10.5" cy="3.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="12.5" r="1.2"/><circle cx="10.5" cy="12.5" r="1.2"/></svg></span>
+              <span class="stop-num ${numCls}">${isDone ? '✓' : i + 1}</span>
+              <span class="sp-icon-badge ${f.kind}" title="${speciesLabel(f.kind)}">${speciesIconSvg(f.kind)}</span>
+              <span class="stop-name">${f.name}</span>
+            </div>
+            <div class="stop-right">
+              ${isDone
+                ? '<span class="visited-badge">방문완료</span>'
+                : (f.kind === 'dsnf' ? '<span class="stop-count">경유</span>' : '')}
+              <label class="farm-done-hit" title="방문완료 체크">
+                <input type="checkbox" class="farm-done-chk" data-id="${f.id}" ${isDone ? 'checked' : ''} aria-label="${f.name} 방문완료 체크" />
+              </label>
+            </div>
+          </div>
+          <div class="stop-detail">
+            <div class="stop-purpose">${sop.title}</div>
+            <div class="stop-addr">${f.addr} · ${f.chute}</div>
+            <div class="stop-addr stop-next-leg" data-farm-id="${f.id}" style="font-weight:600; margin-top:-6px; margin-bottom:8px; display:none;"></div>
+            <div class="stop-actions">
+              <button class="act-btn btn-kakao a-navi" data-id="${f.id}" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>카카오내비
+              </button>
+              <button class="act-btn a-call" data-phone="${f.phone}" type="button" title="전화">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </button>
+              <button class="act-btn a-ping" data-owner="${f.owner}" type="button" title="도착 알림">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </button>
+              <button class="act-btn danger a-remove" data-no="${f.farmNo}" data-name="${f.name}" type="button" title="동선에서 제거">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+              <button class="act-btn primary a-detail" type="button">${f.kind === 'cow' ? '이력제' : f.kind === 'dsnf' ? '완료' : '채혈'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}</div>${hasDsnf ? `<div class="leg-inline" data-leg-idx="${ordered.length + 1}"></div>` : ''}${endRow}${returnLegHtml}</div>`;
+
+      // 드래그 앤 드롭 (PC 마우스 즉시 / 태블릿 220ms 꾹 누르기)
+      if (sortableInst) { sortableInst.destroy(); sortableInst = null; }
+      const sortEl = document.getElementById('sortable-stops');
+      if (sortEl && window.Sortable) {
+        sortableInst = Sortable.create(sortEl, {
+          animation: 180,
+          draggable: '.stop-row[data-id]',
+          filter: 'button, input, label, .farm-done-hit',
+          preventOnFilter: false,
+          delay: 220,
+          delayOnTouchOnly: true,
+          touchStartThreshold: 6,
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          onStart: () => {
+            window._justDragged = true;
+            document.body.classList.add('is-dragging-route');
+            sortEl.querySelectorAll('.stop-row.expanded').forEach((r) => r.classList.remove('expanded'));
+            pinMap.forEach((m) => m.closeTooltip());
+          },
+          onEnd: (evt) => {
+            document.body.classList.remove('is-dragging-route');
+            setTimeout(() => { window._justDragged = false; }, 120);
+            if (evt.oldIndex === evt.newIndex) return;
+            const ids = [...sortEl.querySelectorAll('.stop-row[data-id]')].map((r) => Number(r.dataset.id));
+            customOrderByDate[activeDate] = ids;
+            render();
+            toast('동선 순서를 수동으로 변경했어요');
+          },
+        });
+      }
+
+      el.querySelectorAll('.stop-row[data-id]').forEach((row) => {
+        const id = Number(row.dataset.id);
+        row.onmouseenter = () => {
+          const m = pinMap.get(id);
+          if (m) m.openTooltip();
+        };
+        row.onmouseleave = () => {
+          const m = pinMap.get(id);
+          if (m) m.closeTooltip();
+        };
+        row.onclick = (e) => {
+          if (window._justDragged) return;
+          if (e.target.closest('.a-navi') || e.target.closest('.a-call') || e.target.closest('.a-ping') || e.target.closest('.a-remove') || e.target.closest('.farm-done-hit') || e.target.closest('.farm-done-chk')) return;
+          if (e.target.closest('.a-detail')) {
+            const f = FARMS.find((x) => x.id === id);
+            if (f && f.kind === 'dsnf') {
+              f.visited = !f.visited;
+              f.checked = f.visited;
+              render();
+              toast(`${f.name} ${f.visited ? '소독 완료' : '미완료'}`);
+              return;
+            }
+            openFarmDetail(id);
+            return;
+          }
+          const willExpand = !row.classList.contains('expanded');
+          if (!willExpand) {
+            closePopup(true);
+            return;
+          }
+          const f = FARMS.find((x) => x.id === id);
+          if (!f) return;
+          const activeIdx = activeFarms.findIndex((x) => x.id === id);
+          if (activeIdx >= 0) {
+            const nextSegIdx = hasDsnf ? activeIdx + 2 : activeIdx + 1;
+            selectRouteLeg(nextSegIdx, { scroll: false });
+          } else {
+            closePopup(false);
+            if (activeHighlightIdx >= 0) drawStraightRoute(currentWaypoints, currentHasDsnf, -1);
+            syncRailSelection({ farmId: id, scroll: false });
+            focusPoint(f.lat, f.lng, 4);
+          }
+        };
+      });
+      refreshRailNextLegs();
+      el.querySelectorAll('.stop-row[data-dsnf-key]').forEach((row) => {
+        row.onclick = (e) => {
+          if (e.target.closest('.a-dsnf-navi')) return;
+          const willExpand = !row.classList.contains('expanded');
+          if (!willExpand) {
+            closePopup(true);
+            return;
+          }
+          if (currentWaypoints.length >= 2) {
+            const key = row.dataset.dsnfKey;
+            const segIdx = key === 'start' ? 1 : currentWaypoints.length - 2;
+            selectRouteLeg(segIdx, { scroll: false });
+          } else {
+            syncRailSelection({ dsnfKey: row.dataset.dsnfKey, scroll: false });
+          }
+        };
+      });
+      el.querySelectorAll('.a-dsnf-navi').forEach((b) => {
+        b.onclick = () => openKakaoNavi({ name: b.dataset.name, lat: Number(b.dataset.lat), lng: Number(b.dataset.lng) });
+      });
+      el.querySelectorAll('.farm-done-chk').forEach((chk) => {
+        chk.onchange = (e) => {
+          e.stopPropagation();
+          const f = FARMS.find((x) => x.id === Number(chk.dataset.id));
+          if (!f) return;
+          f.visited = chk.checked;
+          if (f.kind === 'dsnf') f.checked = chk.checked;
+          render();
+          toast(f.visited ? `${f.name} 방문완료로 표시했어요` : `${f.name} 방문완료를 해제했어요`);
+        };
+      });
+      el.querySelectorAll('.a-navi').forEach((b) => (b.onclick = () => {
+        const f = FARMS.find((x) => x.id === Number(b.dataset.id));
+        if (f) openKakaoNavi(f);
+      }));
+      el.querySelectorAll('.a-call').forEach((b) => (b.onclick = () => toast(`${b.dataset.phone}로 연결할게요`)));
+      el.querySelectorAll('.a-ping').forEach((b) => (b.onclick = () => toast(`${b.dataset.owner} 축주께 도착 알림을 보냈어요`)));
+      el.querySelectorAll('.a-remove').forEach((b) => {
+        b.onclick = () => {
+          const target = FARMS.find((x) => x.farmNo === b.dataset.no);
+          if (target) target.date = null;
+          render();
+          fitRouteBounds(getOrdered());
+          toast(`${b.dataset.name}을(를) 동선에서 제거했어요`);
+        };
+      });
+    }
+
+    function renderDetail() {
+      const f = FARMS.find((x) => x.id === selectedId) || FARMS[0];
+      const sop = SOP[f.sopKey];
+      const { target, done, isDone } = getFarmProgress(f);
+      const el = document.getElementById('view-detail');
+
+      let bodyHtml = '';
+      if (f.kind !== 'cow' && f.pigGroups) {
+        bodyHtml = `
+          <div class="block">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="block-label" style="margin:0;">${f.kind === 'chicken' ? '시료별 채취' : '사육단계별 채혈'}</span>
+              <span style="font-size:12px; font-weight:700; color:${isDone ? 'var(--lhca-green)' : 'var(--ink)'};">${done} / ${target}두</span>
+            </div>
+            ${f.pigGroups.map((g, gi) => `
+              <div class="counter-row">
+                <div><strong>${g.label}</strong> <span style="font-size:11.5px; color:var(--ink-3);">목표 ${g.target}두</span></div>
+                <div class="counter-ctrl">
+                  <button type="button" class="cnt-btn p-dec" data-gi="${gi}">-</button>
+                  <span style="min-width:34px; text-align:center; font-weight:700;">${g.done}/${g.target}</span>
+                  <button type="button" class="cnt-btn p-inc" data-gi="${gi}">+</button>
+                </div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        const list = f.cattle.filter((c) => c.target && c.tag.replace(/-/g, '').includes(tagQuery.replace(/-/g, '')));
+        const visibleList = showAllCattle ? list : list.slice(0, 10);
+        const remain = list.length - visibleList.length;
+        bodyHtml = `
+          <div class="block">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="block-label" style="margin:0;">축산물이력제</span>
+              <span style="font-size:12.5px; font-weight:700; color:${isDone ? 'var(--lhca-green)' : 'var(--g700)'};">${done} / ${target}두</span>
+            </div>
+            <input id="tag-q" class="input" type="text" placeholder="귀표 뒤 4자리 검색" value="${tagQuery}" style="margin-bottom:6px; background:var(--canvas);" />
+            <div>
+              ${visibleList.map((c) => {
+                const p = c.tag.split('-');
+                return `
+                <label class="tag-row ${c.checked ? 'is-done' : ''}" style="cursor:pointer;">
+                  <div class="tag-info">
+                    <span class="tag-code">${p[0]}-${p[1]}-<b>${p[2]}</b></span>
+                    <span class="tag-sub">${c.sex} · ${c.age}개월</span>
+                    ${c.checked ? '<div class="tag-done-cover"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>채혈완료</div>' : ''}
+                  </div>
+                  <input type="checkbox" class="chk c-chk" data-tag="${c.tag}" ${c.checked ? 'checked' : ''} style="accent-color:var(--green500);" />
+                </label>`;
+              }).join('')}
+            </div>
+            ${list.length > 10
+              ? `<button id="btn-more-cattle" class="more-btn" type="button">${showAllCattle ? '접기' : `더보기 (+${remain}두)`}</button>`
+              : ''}
+          </div>`;
+      }
+
+      el.innerHTML = `
+        <div class="block">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:16px; letter-spacing:-0.02em;">${f.name}</strong>
+            <button type="button" id="btn-detail-info" class="act-btn" style="height:28px; font-size:11.5px;">농가정보</button>
+          </div>
+          <div class="info-row"><span>농가번호</span><strong>${f.farmNo}</strong></div>
+          <div class="info-row"><span>축주명</span><strong>${f.owner}</strong></div>
+          <div class="info-row"><span>전화번호</span><strong>${f.phone}</strong></div>
+          <div class="info-row"><span>주소</span><strong>${f.addr}</strong></div>
+          <div class="note-line">
+            <div style="font-size:11px; font-weight:700; color:var(--g500); margin-bottom:4px;">특이사항</div>
+            ${f.memo}
+          </div>
+          <div style="display:flex; gap:6px; margin-top:12px;">
+            <button type="button" id="btn-detail-navi" class="act-btn btn-kakao" style="flex:1; height:38px;">카카오내비 길찾기</button>
+            <button type="button" id="btn-detail-call" class="act-btn" style="height:38px; padding:0 14px;">전화</button>
+          </div>
+        </div>
+
+        <div class="block subtle sop-hover" id="sop-hover">
+          <div class="sop-hover-head">
+            <div>SOP · ${sop.title}</div>
+            <span>마우스 올려 확인</span>
+          </div>
+          <div class="sop-hover-body">
+            <div style="font-size:12px; font-weight:600; color:var(--ink);">${sop.breakdown}</div>
+            <div style="font-size:11.5px; color:var(--ink-2); margin-top:2px;">용기: ${sop.tube}</div>
+            <ul class="sop-list">${sop.rules.map((r) => `<li>${r}</li>`).join('')}</ul>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+
+      document.getElementById('btn-detail-info').onclick = () => openFarmInfoModal(f.id);
+      document.getElementById('btn-detail-navi').onclick = () => openKakaoNavi(f);
+      document.getElementById('btn-detail-call').onclick = () => toast(`${f.phone}로 연결할게요`);
+      document.getElementById('sop-hover').onclick = (e) => e.currentTarget.classList.toggle('open');
+      if (f.kind !== 'cow' && f.pigGroups) {
+        el.querySelectorAll('.p-dec').forEach((b) => {
+          b.onclick = () => { const g = f.pigGroups[Number(b.dataset.gi)]; if (g.done > 0) g.done--; render(); };
+        });
+        el.querySelectorAll('.p-inc').forEach((b) => {
+          b.onclick = () => { const g = f.pigGroups[Number(b.dataset.gi)]; if (g.done < g.target) g.done++; render(); };
+        });
+      } else {
+        const moreBtn = document.getElementById('btn-more-cattle');
+        if (moreBtn) moreBtn.onclick = () => { showAllCattle = !showAllCattle; renderDetail(); };
+        const q = document.getElementById('tag-q');
+        q.oninput = (e) => {
+          tagQuery = e.target.value;
+          showAllCattle = false;
+          renderDetail();
+          const nq = document.getElementById('tag-q');
+          nq.focus();
+          nq.setSelectionRange(tagQuery.length, tagQuery.length);
+        };
+        el.querySelectorAll('.c-chk').forEach((chk) => {
+          chk.onchange = () => {
+            const it = f.cattle.find((c) => c.tag === chk.dataset.tag);
+            if (it) it.checked = chk.checked;
+            if (chk.checked) toast(`${chk.dataset.tag.slice(-4)}번 채혈 완료`);
+            render();
+          };
+        });
+      }
+    }
+
+    function renderCal() {
+      const el = document.getElementById('view-cal');
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      const first = new Date(2026, 11, 1).getDay();
+      const days = 31;
+      let cells = '';
+      for (let i = 0; i < first; i++) cells += '<div class="cal-day empty"></div>';
+      for (let d = 1; d <= days; d++) {
+        const ds = `2026-12-${String(d).padStart(2, '0')}`;
+        const weekend = isWeekendDate(ds);
+        const dayFarms = weekend ? [] : FARMS.filter((f) => f.date === ds);
+        const hasCow = dayFarms.some((f) => f.kind === 'cow');
+        const hasPig = dayFarms.some((f) => f.kind === 'pig');
+        const hasChicken = dayFarms.some((f) => f.kind === 'chicken');
+        const dots = [
+          hasCow ? '<span class="dot"></span>' : '',
+          hasPig ? '<span class="dot pig"></span>' : '',
+          hasChicken ? '<span class="dot chicken"></span>' : '',
+        ].join('');
+        cells += `<div class="cal-day ${weekend ? 'weekend' : ''} ${ds === TODAY_DATE ? 'today' : ''} ${!weekend && ds === calDate ? 'selected' : ''}" ${weekend ? 'aria-disabled="true"' : `data-d="${ds}"`}><span>${d}</span><div class="dots">${dots}</div></div>`;
+      }
+
+      const dayFarms = getOrdered(calDate);
+      const selDow = dows[new Date(calDate + 'T00:00:00').getDay()];
+      const totalCnt = dayFarms.length;
+
+      el.innerHTML = `
+        <div class="block">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:13.5px;">2026년 12월</strong>
+            <button id="btn-new-sc" class="act-btn primary" type="button" style="height:28px;">일정 추가</button>
+          </div>
+          <div class="cal-grid">
+            ${dows.map((w, i) => `<div class="cal-dow ${i === 0 || i === 6 ? 'weekend' : ''}">${w}</div>`).join('')}
+            ${cells}
+          </div>
+          <div style="display:flex; justify-content:center; gap:12px; margin-top:10px; font-size:10.5px; color:var(--ink-3);">
+            <span style="display:inline-flex; align-items:center; gap:4px;"><i class="dot"></i>소</span>
+            <span style="display:inline-flex; align-items:center; gap:4px;"><i class="dot pig"></i>돼지</span>
+            <span style="display:inline-flex; align-items:center; gap:4px;"><i class="dot chicken"></i>닭</span>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 2px 8px;">
+          <span class="block-label" style="margin:0;">${calDate} (${selDow}) · ${totalCnt}건</span>
+          ${dayFarms.length > 0 ? `<button id="btn-open-day-route" class="act-btn" type="button" style="height:26px; font-size:11px;">지도 동선 보기</button>` : ''}
+        </div>
+        ${totalCnt === 0
+          ? '<div style="text-align:center; padding:24px; font-size:12px; color:var(--ink-3);">예정된 일정이 없습니다.</div>'
+          : dayFarms.map((f, idx) => {
+              const sop = SOP[f.sopKey];
+              const { target } = getFarmProgress(f);
+              return `
+              <div class="sched-item" style="cursor:pointer;" data-fid="${f.id}">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:13.5px;">${idx + 1}. ${f.name}</strong>
+                  <span class="sp-tag ${f.kind}">${speciesLabel(f.kind)} ${target}${f.kind === 'chicken' ? '점' : '두'}</span>
+                </div>
+                <div style="font-size:12px; color:var(--ink-2); margin-top:3px;">${sop.title}</div>
+                <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">${f.addr} · ${f.owner}</div>
+              </div>`;
+            }).join('')}
+      `;
+
+      el.querySelectorAll('.cal-day[data-d]').forEach((c) => {
+        c.onclick = () => {
+          const ds = c.dataset.d;
+          const now = Date.now();
+          const isDbl = window._lastCalClick?.date === ds && (now - window._lastCalClick.at) < 380;
+          window._lastCalClick = { date: ds, at: now };
+          calDate = ds;
+          activeDate = ds;
+          const ordered = getOrdered(ds);
+          if (isDbl) {
+            window._lastCalClick = null;
+            renderRoute(ordered);
+            setView('route');
+            return;
+          }
+          renderCal();
+          renderMap(ordered);
+          fitRouteBounds(ordered);
+        };
+      });
+      const openBtn = document.getElementById('btn-open-day-route');
+      if (openBtn) {
+        openBtn.onclick = () => {
+          activeDate = calDate;
+          setView('route');
+          render();
+          fitRouteBounds(getOrdered());
+        };
+      }
+      el.querySelectorAll('.sched-item[data-fid]').forEach((item) => {
+        item.onclick = () => openFarmDetail(Number(item.dataset.fid));
+      });
+      document.getElementById('btn-new-sc').onclick = () => {
+        document.getElementById('sc-date').value = calDate;
+        fillSopSelect();
+        document.getElementById('modal-sched').classList.add('open');
+      };
+    }
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById('view-route').style.display = v === 'route' ? 'block' : 'none';
+      document.getElementById('view-cal').style.display = v === 'cal' ? 'block' : 'none';
+      document.getElementById('view-detail').style.display = v === 'detail' ? 'block' : 'none';
+      const title = document.getElementById('rail-title');
+      const sub = document.getElementById('rail-sub');
+      const back = document.getElementById('btn-back');
+      const tools = document.getElementById('rail-tools');
+      const meta = document.getElementById('rail-meta');
+      const rail = document.getElementById('rail');
+      if (v === 'route') {
+        const ordered = getOrdered();
+        title.textContent = formatDateTitle(activeDate);
+        sub.textContent = String(ordered.length);
+        back.style.display = 'inline-flex';
+        back.title = '캘린더로';
+        tools.classList.remove('pinned');
+        meta.classList.remove('hidden');
+        rail.classList.remove('tall');
+        if (map) {
+          renderMap(ordered);
+          fitRouteBounds(ordered);
+        }
+      } else if (v === 'cal') {
+        title.textContent = '일정 캘린더';
+        sub.textContent = '';
+        back.style.display = 'none';
+        tools.classList.add('pinned');
+        meta.classList.add('hidden');
+        rail.classList.add('tall');
+      } else {
+        title.textContent = FARMS.find((x) => x.id === selectedId)?.kind === 'pig' ? '돼지 채혈' : '축산물이력제';
+        sub.textContent = '';
+        back.style.display = 'inline-flex';
+        back.title = '동선으로';
+        tools.classList.add('pinned');
+        meta.classList.add('hidden');
+        rail.classList.add('tall');
+      }
+    }
+
+    function fillSopSelect() {
+      const sp = document.getElementById('sc-species').value;
+      const g = sp === '한우' || sp === '육우' ? '소' : sp;
+      const sel = document.getElementById('sc-sop');
+      sel.innerHTML = Object.entries(SOP).filter(([, v]) => v.group === g)
+        .map(([k, v]) => `<option value="${k}">${v.title}</option>`).join('');
+      updateSopBox();
+    }
+
+    function updateSopBox() {
+      const s = SOP[document.getElementById('sc-sop').value];
+      if (!s) return;
+      document.getElementById('sc-heads').value = s.heads;
+      document.getElementById('sc-sop-info').textContent = `${s.breakdown} · ${s.tube}`;
+    }
+
+    function updateAlertPreview() {
+      const ch = alertCfg.ch === 'kakao' ? '알림톡' : alertCfg.ch === 'sms' ? '문자' : 'AI 전화';
+      const ts = [
+        document.getElementById('al-prev').checked ? '전날 18:00' : '',
+        document.getElementById('al-30').checked ? '30분 전' : '',
+        document.getElementById('al-10').checked ? '10분 전' : '',
+      ].filter(Boolean).join(', ') || '미선택';
+      document.getElementById('al-preview').textContent =
+        `[${ch} · ${ts}] 가축위생방역지원본부입니다. 방역 차량이 곧 도착 예정입니다. 대상 가축 보정 준비를 부탁드립니다.`;
+    }
+
+    function renderFarmSearch(query = '') {
+      const q = query.trim().toLowerCase();
+      const matchedFarms = FARM_DB.filter((f) =>
+        !q ||
+        f.name.toLowerCase().includes(q) ||
+        f.farmNo.includes(q) ||
+        f.owner.toLowerCase().includes(q) ||
+        f.addr.toLowerCase().includes(q)
+      );
+      const matchedDsnf = dsnfItems
+        .map((d, i) => ({
+          isDsnf: true,
+          id: 90000 + (d.id || i),
+          farmNo: `DSNF-${d.id || i}`,
+          name: d.name,
+          owner: d.hours || '운영시간 확인',
+          phone: d.phone || '-',
+          addr: d.addr,
+          lat: Number(d.lat),
+          lng: Number(d.lng),
+          kind: 'dsnf',
+          species: '소독소',
+          chute: d.hours || '거점소독',
+          sopKey: 'dsnf',
+          risk: 'low',
+          memo: `거점소독시설 (${d.hours || '시간 확인'})`,
+          totalHeads: 0,
+        }))
+        .filter((d) =>
+          !q ? d.addr.includes('홍성') : (
+            d.name.toLowerCase().includes(q) ||
+            d.addr.toLowerCase().includes(q) ||
+            '소독'.includes(q) ||
+            '거점소독'.includes(q)
+          )
+        );
+      const combined = [...matchedDsnf, ...matchedFarms];
+      document.getElementById('farm-search-count').textContent = `농가 ${FARM_DB.length} · 거점소독시설 ${dsnfItems.length} · 결과 ${combined.length}건`;
+      const listEl = document.getElementById('farm-search-list');
+      if (combined.length === 0) {
+        listEl.innerHTML = '<div style="padding:28px; text-align:center; font-size:12px; color:var(--ink-3);">일치하는 농가 또는 소독소가 없습니다.</div>';
+        return;
+      }
+      const inCurrent = new Set(FARMS.filter((f) => f.date === activeDate).map((f) => f.farmNo));
+      listEl.innerHTML = combined.slice(0, 60).map((f) => {
+        const added = inCurrent.has(f.farmNo);
+        return `
+        <div class="tag-row" style="padding:11px 4px;">
+          <div style="min-width:0; padding-right:10px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong style="font-size:14px; color:var(--g900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.name}</strong>
+              <span class="sp-tag ${f.kind === 'dsnf' ? 'chicken' : f.kind}">${speciesLabel(f.kind)}</span>
+            </div>
+            <div class="tag-sub">${f.isDsnf ? f.owner : `No. ${f.farmNo} · ${f.owner}`} · ${f.addr}</div>
+          </div>
+          <button type="button" class="act-btn ${added ? 'danger' : 'fill'} btn-pick-farm" data-no="${f.farmNo}" data-added="${added ? '1' : '0'}">
+            ${added ? '제거' : '추가'}
+          </button>
+        </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('.btn-pick-farm').forEach((b) => {
+        b.onclick = () => {
+          const src = combined.find((x) => x.farmNo === b.dataset.no);
+          if (!src) return;
+          const existing = FARMS.find((x) => x.farmNo === src.farmNo);
+          if (b.dataset.added === '1') {
+            if (existing) existing.date = null;
+            renderFarmSearch(document.getElementById('farm-search-input').value);
+            render();
+            fitRouteBounds(getOrdered());
+            toast(`${src.name}을(를) 동선에서 제거했어요`);
+            return;
+          }
+          if (existing) {
+            existing.date = activeDate;
+          } else {
+            FARMS.push({
+              ...src,
+              date: activeDate,
+              cattle: src.cattle ? src.cattle.map((c) => ({ ...c, checked: false })) : null,
+              pigGroups: src.pigGroups ? src.pigGroups.map((g) => ({ ...g, done: 0 })) : null,
+              checked: false,
+            });
+          }
+          renderFarmSearch(document.getElementById('farm-search-input').value);
+          setView('route');
+          render();
+          fitRouteBounds(getOrdered());
+          toast(`${src.name}을(를) 동선에 추가했어요`);
+        };
+      });
+    }
+
+    async function loadDisinfection() {
+      try {
+        const base = location.protocol === 'file:' ? 'https://aegisfarm-kr.ygu222.workers.dev' : '';
+        const res = await fetch(`${base}/api/disinfection?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        dsnfItems = Array.isArray(data.items) ? data.items : [];
+        render();
+        if (currentView === 'route' || currentView === 'cal') fitRouteBounds(getOrdered());
+      } catch (err) {
+        toast(`거점소독시설 조회 실패: ${err?.message || '네트워크 오류'}`);
+      }
+    }
+
+    function renderDisinfection(orderedArg) {
+      if (!map || !window.kakao) return;
+      clearOverlays(dsnfOverlays);
+      if (!dsnfItems.length) return;
+      const ordered = orderedArg || getOrdered();
+      const targetFarms = currentView === 'detail'
+        ? ordered.filter((f) => f.id === selectedId)
+        : ordered.filter((f) => !getFarmProgress(f).isDone);
+      if (!targetFarms.length) return;
+      const { startDsnf, endDsnf } = getAutoDisinfectionStops(targetFarms);
+      const NEAR_KM = 10;
+      dsnfItems.forEach((d, idx) => {
+        const lat = Number(d.lat), lng = Number(d.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const isAutoStop = d === startDsnf || d === endDsnf;
+        const isNearFarm = targetFarms.some((f) => distKm(f, { lat, lng }) <= NEAR_KM);
+        if (!isAutoStop && !isNearFarm) return;
+        const el = document.createElement('div');
+        el.className = 'pin-dsnf';
+        el.style.cursor = 'pointer';
+        el.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+        el.onmouseenter = () => showTip(lat, lng, `${d.name} (${d.hours || '시간 확인'})`, 1.7);
+        el.onmouseleave = hideTip;
+        el.onclick = (e) => {
+          e.stopPropagation();
+          openPopup(lat, lng, `
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; padding-right:18px;">
+                <strong style="font-size:14px; color:var(--g900);">${d.name}</strong>
+                <span class="sp-tag chicken">거점소독</span>
+              </div>
+              <div style="font-size:12px; color:var(--g600); margin-bottom:2px;">운영: ${d.hours || '문의'}</div>
+              <div style="font-size:12px; color:var(--g600); margin-bottom:2px;">전화: ${d.phone || '-'}</div>
+              <div style="font-size:12px; color:var(--g500); margin-bottom:10px;">${d.addr}</div>
+              <button type="button" class="act-btn btn-kakao" style="width:100%; height:34px;" onclick="window._naviDsnf(${idx})">카카오내비 길찾기</button>
+            </div>
+          `);
+        };
+        dsnfOverlays.push(new kakao.maps.CustomOverlay({
+          map, position: new kakao.maps.LatLng(lat, lng),
+          content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: 14, clickable: true,
+        }));
+      });
+    }
+    window._naviDsnf = (idx) => { const d = dsnfItems[idx]; if (d) openKakaoNavi(d); };
+
+    let briefSpeechText = '';
+    function pickBestKoreanVoice() {
+      const voices = window.speechSynthesis?.getVoices?.() || [];
+      const ko = voices.filter((v) => /^ko/i.test(v.lang));
+      if (!ko.length) return null;
+      const priority = [
+        /SunHi.*Natural/i,
+        /InJoon.*Natural/i,
+        /Hyunsu.*Natural/i,
+        /Natural/i,
+        /Online/i,
+        /Google\s*한국/i,
+        /Sora/i,
+        /Yuna/i,
+        /SunHi/i,
+        /Samsung.*ko/i,
+        /Heami/i,
+      ];
+      for (const re of priority) {
+        const hit = ko.find((v) => re.test(v.name));
+        if (hit) return hit;
+      }
+      return ko[0];
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } catch {}
+    }
+    function stopBriefSpeech() {
+      try { window.speechSynthesis?.cancel(); } catch {}
+      document.querySelector('.brief-orb')?.classList.remove('speaking');
+      const btn = document.getElementById('btn-brief-tts');
+      if (btn) {
+        btn.classList.remove('speaking');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = '음성 듣기';
+      }
+    }
+    function playBriefSpeech() {
+      if (!briefSpeechText || !('speechSynthesis' in window)) return;
+      const btn = document.getElementById('btn-brief-tts');
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(briefSpeechText);
+        utt.lang = 'ko-KR';
+        const voice = pickBestKoreanVoice();
+        if (voice) utt.voice = voice;
+        utt.rate = 0.98;
+        utt.pitch = 1.03;
+        utt.onstart = () => {
+          document.querySelector('.brief-orb')?.classList.add('speaking');
+          if (btn) {
+            btn.classList.add('speaking');
+            btn.setAttribute('aria-pressed', 'true');
+            btn.textContent = '음성 끄기';
+          }
+        };
+        utt.onend = utt.onerror = () => stopBriefSpeech();
+        window.speechSynthesis.speak(utt);
+      } catch {
+        stopBriefSpeech();
+      }
+    }
+
+    let cachedWeather = null;
+    function wmoToKorean(code) {
+      if (code === 0) return '맑음';
+      if (code === 1 || code === 2) return '구름 조금';
+      if (code === 3) return '흐림';
+      if (code === 45 || code === 48) return '안개';
+      if (code >= 51 && code <= 57) return '이슬비';
+      if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '비';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '눈';
+      if (code >= 95) return '천둥번개';
+      return '맑음';
+    }
+    async function fetchWeatherAt(lat, lng, isGps) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const cur = data?.current;
+      if (!cur || typeof cur.temperature_2m !== 'number') return null;
+      return {
+        temp: Math.round(cur.temperature_2m),
+        label: wmoToKorean(cur.weather_code),
+        isGps,
+      };
+    }
+    async function fetchBriefWeather() {
+      let lat = MY_POS.lat, lng = MY_POS.lng, isGps = false;
+      if (navigator.geolocation) {
+        try {
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: false,
+              timeout: 1800,
+              maximumAge: 300000,
+            });
+          });
+          lat = pos.coords.latitude;
+          lng = pos.coords.longitude;
+          isGps = true;
+        } catch {}
+      }
+      try {
+        const w = await fetchWeatherAt(lat, lng, isGps);
+        if (w) { cachedWeather = w; return w; }
+      } catch {}
+      return cachedWeather;
+    }
+
+    async function openAiBriefing() {
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? '좋은 오전이에요, 방역사님' : (hour < 18 ? '안녕하세요, 방역사님' : '수고 많으세요, 방역사님');
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      const dt = new Date(TODAY_DATE + 'T00:00:00');
+      const dateStr = `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 (${dows[dt.getDay()]})`;
+
+      const todayFarms = getOrdered(TODAY_DATE);
+      const cowCnt = todayFarms.filter((f) => f.kind === 'cow').length;
+      const pigCnt = todayFarms.filter((f) => f.kind === 'pig').length;
+      const chkCnt = todayFarms.filter((f) => f.kind === 'chicken').length;
+      const parts = [];
+      if (cowCnt) parts.push(`소 ${cowCnt}호`);
+      if (pigCnt) parts.push(`돼지 ${pigCnt}호`);
+      if (chkCnt) parts.push(`닭 ${chkCnt}호`);
+      const breakdown = parts.join(' · ') || '예정 없음';
+
+      document.getElementById('brief-greeting').textContent = greet;
+      document.getElementById('brief-date').textContent = `${dateStr} · 홍성 관할 브리핑`;
+
+      const chipsEl = document.getElementById('brief-chips');
+      const weatherChipHtml = cachedWeather
+        ? `<span class="brief-chip" id="brief-weather-chip">${cachedWeather.label} ${cachedWeather.temp}°C</span>`
+        : '<span class="brief-chip" id="brief-weather-chip">날씨 확인 중</span>';
+      chipsEl.innerHTML = todayFarms.length
+        ? `<span class="brief-chip primary">오늘 ${todayFarms.length}호</span><span class="brief-chip">${breakdown}</span>${weatherChipHtml}`
+        : `<span class="brief-chip">오늘 예정 없음</span>${weatherChipHtml}`;
+
+      const bodyEl = document.getElementById('brief-body');
+      const baseSpeech = todayFarms.length
+        ? `${greet}. 오늘 방문 대상 농가는 총 ${todayFarms.length}호입니다.`
+        : `${greet}. 오늘 예정된 방문 농가가 없습니다.`;
+      if (todayFarms.length) {
+        bodyEl.innerHTML = `<p>오늘 방문 대상 농가는 총 <strong>${todayFarms.length}호</strong>예요.</p>`;
+      } else {
+        bodyEl.innerHTML = '<p>오늘 예정된 방문 농가가 없어요.</p>';
+      }
+      briefSpeechText = baseSpeech;
+
+      const screen = document.getElementById('briefing-screen');
+      screen.classList.add('open');
+      setTimeout(() => document.getElementById('btn-brief-start')?.focus(), 120);
+
+      const w = await fetchBriefWeather();
+      if (!screen.classList.contains('open')) return;
+      const wChip = document.getElementById('brief-weather-chip');
+      if (w) {
+        const locLabel = w.isGps ? '현 위치' : '홍성';
+        if (wChip) wChip.textContent = `${locLabel} ${w.label} ${w.temp}°C`;
+        briefSpeechText = `${baseSpeech} ${w.isGps ? '현재' : '홍성'} 날씨는 ${w.label}, 기온은 ${w.temp}도입니다.`;
+      } else if (wChip) {
+        wChip.remove();
+      }
+      playBriefSpeech();
+    }
+
+    function enterFieldApp() {
+      stopBriefSpeech();
+      const screen = document.getElementById('briefing-screen');
+      if (screen) screen.classList.remove('open');
+      if (map) {
+        map.relayout();
+        fitRouteBounds(getOrdered());
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // PC/데스크톱에서는 첫 로그인 화면부터 갤럭시탭 11인치(16:10) 패드 프레임으로 기본 표시
+      const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 1024;
+      if (isDesktop) {
+        document.body.classList.add('preview-tab11');
+        document.getElementById('btn-tab-preview')?.classList.add('active');
+      }
+
+      const loginForm = document.getElementById('login-form');
+      const loginId = document.getElementById('login-id');
+      const loginPw = document.getElementById('login-pw');
+      const loginErr = document.getElementById('login-err');
+      loginId?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !loginPw.value) {
+          e.preventDefault();
+          loginPw.focus();
+        }
+      });
+      if (loginForm) {
+        loginForm.onsubmit = (e) => {
+          e.preventDefault();
+          const idVal = (loginId.value || '').trim();
+          const pwVal = (loginPw.value || '').trim();
+          if (idVal === '1' && pwVal === '1') {
+            loginErr.textContent = '';
+            document.getElementById('login-screen').classList.add('hidden');
+            openAiBriefing();
+          } else {
+            loginErr.textContent = '아이디 또는 비밀번호가 맞지 않아요.';
+            loginPw.value = '';
+            loginPw.focus();
+          }
+        };
+      }
+      document.getElementById('btn-brief-tts')?.addEventListener('click', () => {
+        const btn = document.getElementById('btn-brief-tts');
+        if (btn.classList.contains('speaking')) stopBriefSpeech();
+        else playBriefSpeech();
+      });
+      document.getElementById('btn-brief-start')?.addEventListener('click', enterFieldApp);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.repeat && !e.target.closest('#login-form') && document.getElementById('briefing-screen')?.classList.contains('open')) {
+          e.preventDefault();
+          enterFieldApp();
+        }
+      });
+
+      setView('cal');
+      render();
+      initMap(() => {
+        renderMap(getOrdered());
+        renderDisinfection();
+        fitRouteBounds(getOrdered());
+      });
+      loadDisinfection();
+      document.getElementById('btn-zoom-in').onclick = () => { if (map) map.setLevel(map.getLevel() - 1, { animate: true }); };
+      document.getElementById('btn-zoom-out').onclick = () => { if (map) map.setLevel(map.getLevel() + 1, { animate: true }); };
+      document.getElementById('btn-navi-mode').onclick = () => { naviActive ? stopNaviMode() : startNaviMode(); };
+      document.getElementById('nh-btn-stop').onclick = stopNaviMode;
+      document.getElementById('nh-btn-next').onclick = () => { naviStepIdx++; updateNaviHud(true); };
+      document.getElementById('nh-btn-app').onclick = () => {
+        const to = currentWaypoints[naviStepIdx + 1];
+        if (to) openKakaoNavi(to);
+      };
+      document.getElementById('btn-add-farm').onclick = () => {
+        const inp = document.getElementById('farm-search-input');
+        inp.value = '';
+        renderFarmSearch('');
+        document.getElementById('modal-add-farm').classList.add('open');
+        setTimeout(() => inp.focus(), 60);
+      };
+      document.getElementById('farm-search-input').oninput = (e) => renderFarmSearch(e.target.value);
+      document.getElementById('btn-gps').onclick = () => {
+        delete customOrderByDate[activeDate];
+        render();
+        fitRouteBounds(getOrdered());
+        updateMyLocation(false);
+      };
+
+      document.querySelectorAll('#mode-seg button').forEach((b) => {
+        b.onclick = () => {
+          mode = b.dataset.mode;
+          delete customOrderByDate[activeDate];
+          document.querySelectorAll('#mode-seg button').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          toast(mode === 'biosecurity' ? '방역안전 순으로 재정렬했어요' : '최단거리 순으로 재정렬했어요');
+          render();
+        };
+      });
+
+      document.getElementById('btn-back').onclick = () => {
+        if (currentView === 'route') {
+          calDate = activeDate;
+          setView('cal');
+          renderCal();
+          return;
+        }
+        setView('route');
+        render();
+      };
+      document.getElementById('btn-cal').onclick = () => {
+        calDate = activeDate;
+        setView('cal');
+        renderCal();
+        const ordered = getOrdered(calDate);
+        renderMap(ordered);
+        fitRouteBounds(ordered);
+      };
+      document.getElementById('btn-ezi').onclick = () => document.getElementById('modal-ezi').classList.add('open');
+      document.getElementById('btn-alert').onclick = () => {
+        updateAlertPreview();
+        document.getElementById('modal-alert').classList.add('open');
+      };
+
+      // Galaxy Tab 11" (16:10) preview toggle
+      document.getElementById('btn-tab-preview').onclick = (e) => {
+        const on = document.body.classList.toggle('preview-tab11');
+        e.currentTarget.classList.toggle('active', on);
+        setTimeout(() => { if (map) { map.relayout(); if (currentView === 'route') fitRouteBounds(getOrdered()); } }, 360);
+        toast(on ? '갤럭시탭 11인치 (16:10) 비율' : '전체 화면');
+      };
+
+      document.querySelectorAll('.close-modal').forEach((b) => {
+        b.onclick = () => document.getElementById(b.dataset.target).classList.remove('open');
+      });
+      document.querySelectorAll('.modal-bg').forEach((bg) => {
+        bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('open'); };
+      });
+
+      document.getElementById('btn-apply-sample').onclick = () => {
+        document.getElementById('modal-ezi').classList.remove('open');
+        toast('농업e지 샘플 10농가 불러오기 완료');
+      };
+
+      document.querySelectorAll('#al-channels button').forEach((b) => {
+        b.onclick = () => {
+          alertCfg.ch = b.dataset.ch;
+          document.querySelectorAll('#al-channels button').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          updateAlertPreview();
+        };
+      });
+      ['al-prev', 'al-30', 'al-10'].forEach((id) => (document.getElementById(id).onchange = updateAlertPreview));
+      document.getElementById('btn-al-test').onclick = () => toast('테스트 도착 알림 발송 완료');
+      document.getElementById('btn-al-save').onclick = () => {
+        alertCfg.enabled = document.getElementById('al-enabled').checked;
+        document.getElementById('modal-alert').classList.remove('open');
+        toast('알림 설정 저장됨');
+      };
+
+      document.getElementById('sc-species').onchange = fillSopSelect;
+      document.getElementById('sc-sop').onchange = updateSopBox;
+      document.getElementById('btn-sc-save').onclick = async () => {
+        const farm = document.getElementById('sc-farm').value.trim();
+        if (!farm) return toast('농가명을 입력하세요');
+        const date = document.getElementById('sc-date').value;
+        if (isWeekendDate(date)) return toast('주말에는 일정을 등록할 수 없어요');
+        const species = document.getElementById('sc-species').value;
+        const kind = species === '돼지' ? 'pig' : species === '닭' ? 'chicken' : 'cow';
+        const sopKey = document.getElementById('sc-sop').value;
+        const heads = Number(document.getElementById('sc-heads').value) || 10;
+        const owner = document.getElementById('sc-owner').value.trim() || '축주';
+        const town = HS_TOWNS[FARMS.length % HS_TOWNS.length];
+        const ri = town.ris[FARMS.length % town.ris.length];
+        const matchedDb = FARM_DB.find((x) => x.name.includes(farm));
+        let geo = null;
+        if (!matchedDb) { try { const gr = await fetch(`/api/geocode?q=${encodeURIComponent('충남 홍성군 ' + farm)}`).then(r => r.json()); if (gr.found) geo = gr; } catch {} }
+        const newFarm = {
+          id: Date.now(),
+          date,
+          name: farm,
+          owner,
+          phone: matchedDb ? matchedDb.phone : '010-0000-0000',
+          farmNo: matchedDb ? matchedDb.farmNo : String(302000 + FARMS.length),
+          species,
+          kind,
+          sopKey,
+          risk: kind === 'pig' ? 'high' : 'low',
+          addr: matchedDb ? matchedDb.addr : (geo ? geo.addr : `충남 홍성군 ${town.name} ${ri}`),
+          lat: matchedDb ? matchedDb.lat : (geo ? geo.lat : town.lat),
+          lng: matchedDb ? matchedDb.lng : (geo ? geo.lng : town.lng),
+          chute: kind === 'pig' ? '일관사육' : kind === 'chicken' ? '개방형 평사' : '유압 보정틀',
+          memo: `${document.getElementById('sc-time').value} 방문 예정`,
+          cattle: kind === 'cow' ? makeCattle(5000 + FARMS.length * 31, Math.max(10, Math.min(50, heads))) : null,
+          pigGroups: kind !== 'cow' ? [{ label: kind === 'chicken' ? '스왑 시료' : '채혈 대상', target: heads, done: 0 }] : null,
+          totalHeads: kind === 'cow' ? Math.max(10, Math.min(50, heads)) : heads * 20,
+        };
+        FARMS.push(newFarm);
+        calDate = date;
+        activeDate = date;
+        document.getElementById('sc-farm').value = '';
+        document.getElementById('modal-sched').classList.remove('open');
+        render();
+        fitRouteBounds(getOrdered(date));
+        toast('일정이 등록되고 최단거리가 계산됐어요');
+      };
+    });
+  </script>
+</body>
+</html>
